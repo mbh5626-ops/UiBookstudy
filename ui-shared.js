@@ -12,6 +12,18 @@ var M = {};
 Object.keys(T).forEach(function (l) { M[l] = {}; K.forEach(function (k, i) { M[l][k.toLowerCase()] = T[l][i]; }); });
 var G = {zh:"zh-CN",nl:"nl",fr:"fr",ja:"ja",ar:"ar",es:"es",de:"de",pt:"pt",ru:"ru",hi:"hi",ko:"ko"};
 var SRC = (D.currentScript && D.currentScript.src) || location.href;
+/* Novel titles and novel text: marked "do not translate" so stories stay in their original language */
+var NT = ".tt strong,.cp b,.ln h3,.dr h1,#pt,#rd h2,#rd>p:not(.sub),article.book h1,article.read h1,article.read .kick,article.read>p,.chl a,.more li>a,div.t,.crumb a[href='../']";
+function mark(r) {
+  if (!r || r.nodeType !== 1) return;
+  var l = r.matches && r.matches(NT) ? [r] : [];
+  [].forEach.call(r.querySelectorAll(NT), function (e) { l.push(e); });
+  l.forEach(function (e) { e.setAttribute("translate", "no"); e.classList.add("notranslate"); });
+}
+function guard() {
+  mark(D.body);
+  new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, mark); }); }).observe(D.body, { childList: true, subtree: true });
+}
 var theme = "dark", lang = "en", btn = null, lbtn = null, lmenu = null, obs = null, q = [], raf = 0;
 try { theme = localStorage.getItem("ui-theme") === "light" ? "light" : "dark"; } catch (e) {}
 try { var sl = localStorage.getItem("ui-lang"); if (sl && N[sl]) lang = sl; } catch (e) {}
@@ -35,7 +47,7 @@ function doText(n) {
   var nv = tx(o); if (nv !== d) n.data = nv; n._t = nv;
 }
 function doAttr(el) {
-  if (el.closest && el.closest(".ui-tg,.ui-lw")) return;
+  if (el.closest && el.closest(".ui-tg,.ui-lw,[translate=no]")) return;
   ["placeholder", "aria-label", "title"].forEach(function (a) {
     if (!el.hasAttribute(a)) return;
     var v = el.getAttribute(a), st = el._a || (el._a = {}), o = (st[a] && v === st[a].t) ? st[a].o : v, nv = tx(o);
@@ -44,8 +56,8 @@ function doAttr(el) {
 }
 function walk(root) {
   if (root.nodeType === 3) { if (!/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(root.parentNode.nodeName)) doText(root); return; }
-  if (root.nodeType !== 1 || (root.closest && root.closest(".ui-tg,.ui-lw"))) return;
-  var w = D.createTreeWalker(root, 4, { acceptNode: function (n) { var p = n.parentNode; return (!p || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(p.nodeName) || (p.closest && p.closest(".ui-tg,.ui-lw"))) ? 2 : 1; } });
+  if (root.nodeType !== 1 || (root.closest && root.closest(".ui-tg,.ui-lw,[translate=no]"))) return;
+  var w = D.createTreeWalker(root, 4, { acceptNode: function (n) { var p = n.parentNode; return (!p || /^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA)$/.test(p.nodeName) || (p.closest && p.closest(".ui-tg,.ui-lw,[translate=no]"))) ? 2 : 1; } });
   while (w.nextNode()) doText(w.currentNode);
   doAttr(root); [].forEach.call(root.querySelectorAll("[placeholder],[aria-label],[title]"), doAttr);
 }
@@ -114,6 +126,7 @@ function init() {
   var ft = D.querySelector("footer");
   if (ft) { w.style.marginInlineStart = "auto"; ft.appendChild(w); } else { var bar = D.createElement("div"); bar.className = "ui-lbar"; bar.appendChild(w); D.body.appendChild(bar); }
   w.setAttribute("translate", "no"); w.className += " notranslate"; btn.setAttribute("translate", "no"); btn.className += " notranslate";
+  if (lang !== "en") guard();
   setLang(lang, false); syncBtn(); cookie(lang); loadTranslator();
   window.addEventListener("storage", function (e) { if (e.key === "ui-theme") setTheme(e.newValue === "light" ? "light" : "dark"); if (e.key === "ui-lang" && N[e.newValue] && e.newValue !== lang) { cookie(e.newValue); location.reload(); } });
 }
