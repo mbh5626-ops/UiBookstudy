@@ -7,6 +7,7 @@
 <meta name="description" content="Ui Books is a free home for fantasy tales. Read short chapters, listen aloud, save favourites and stay focused with a study timer.">
 <meta name="theme-color" content="#04020d">
 <script>try{var h=/[?&]code=/.test(location.search),s=sessionStorage;if(h&&s.getItem("ui-onb"))location.replace("welcome.html"+location.search);else if(!h&&!s.getItem("ui-guest")&&!/bot|crawl|spider|slurp|google|bing|facebookexternalhit|twitter|whatsapp/i.test(navigator.userAgent)&&!Object.keys(localStorage).some(function(k){return/^sb-.+-auth-token$/.test(k)}))location.replace("welcome.html")}catch(e){}</script>
+<script src="ui-shared.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -253,7 +254,7 @@ html.no-intro #intro{display:none}
  <section class="v" id="v-about" hidden><div class="gl ab"><h2>About Ui Books</h2><p>Ui Books is a free home for fantasy tales. Pick a book, read by lantern light, save your favourites and keep your streak alive.</p><div class="tips" style="margin:20px 0"><div class="tip"><b>Read</b>Short chapters made for quick quests.</div><div class="tip"><b>Listen</b>A built-in player for audio chapters.</div><div class="tip"><b>Focus</b>A study timer and daily motivation.</div></div><h3 style="margin-bottom:6px">Questions</h3><details><summary>Is Ui Books free?</summary><p>Yes. Every book here is free to read.</p></details><details><summary>Are my saved books kept?</summary><p>Yes, on this device, until you clear your browser data.</p></details><details><summary>Do you track me?</summary><p>No ads and no analytics. Without an account, everything stays in your browser. With an account, we store your name, email and activity securely. See the <a href="privacy.html" style="color:var(--gold)">privacy policy</a>.</p></details><details><summary>Are the books real?</summary><p>All titles, covers and chapters are original samples written for this site.</p></details><h3 style="margin:24px 0 10px">Contact</h3><form class="fm" id="cf" style="max-width:480px"><input id="cn" placeholder="Your name" aria-label="Your name" required><input id="ce" type="email" placeholder="Your email" aria-label="Your email" required><textarea id="cm" rows="4" placeholder="Your message" aria-label="Your message" required></textarea><button class="btn" type="submit">SEND ✦</button></form></div></section>
 
  <section class="v" id="v-saved" hidden><div class="gl"><h2>Your Saved Books</h2><div id="sv"></div></div></section>
-<footer class="gl ft"><span><a href="#home">Home</a><a href="#library">Library</a><a href="#authors">Authors</a><a href="#series">Collections</a><a href="#about">About</a><a href="privacy.html">Privacy</a></span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme">☼ Light mode</button><span>© 2026 Ui Books · Read by lantern light</span></footer>
+<footer class="gl ft"><span><a href="#home">Home</a><a href="#library">Library</a><a href="#authors">Authors</a><a href="#series">Collections</a><a href="#about">About</a><a href="privacy.html">Privacy</a></span><span>© 2026 Ui Books · Read by lantern light</span></footer>
 </main>
 </div>
 <div id="mo" class="mo" hidden></div>
@@ -522,10 +523,6 @@ document.addEventListener("submit",function(e){var f=e.target,k=(f.dataset&&f.da
  else if(k==="rpf"){e.preventDefault();sendReport(f)}});
 loadStats();loadFriends();
 window.addEventListener("hashchange",route);
-(function(){var root=document.documentElement,button=$("themeToggle"),theme="dark";try{theme=localStorage.getItem("ui-theme")==="light"?"light":"dark"}catch(e){}
- function apply(next){theme=next;if(theme==="light")root.setAttribute("data-theme","light");else root.removeAttribute("data-theme");button.textContent=theme==="light"?"☾ Dark mode":"☼ Light mode";button.setAttribute("aria-label","Switch to "+(theme==="light"?"dark":"light")+" theme")}
- apply(theme);button.addEventListener("click",function(){apply(theme==="light"?"dark":"light");try{localStorage.setItem("ui-theme",theme)}catch(e){}})
-})();
 nq();fm();route();
 </script>
 <script src="ui-music.js"></script>
