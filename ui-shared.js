@@ -10,6 +10,8 @@ var T = {"zh": ["首页", "书库", "作者", "合集", "关于", "联系", "隐
 var N = {en:"English",zh:"中文",nl:"Nederlands",fr:"Français",ja:"日本語",ar:"العربية",es:"Español",de:"Deutsch",pt:"Português",ru:"Русский",hi:"हिन्दी",ko:"한국어"};
 var M = {};
 Object.keys(T).forEach(function (l) { M[l] = {}; K.forEach(function (k, i) { M[l][k.toLowerCase()] = T[l][i]; }); });
+var G = {zh:"zh-CN",nl:"nl",fr:"fr",ja:"ja",ar:"ar",es:"es",de:"de",pt:"pt",ru:"ru",hi:"hi",ko:"ko"};
+var SRC = (D.currentScript && D.currentScript.src) || location.href;
 var theme = "dark", lang = "en", btn = null, lbtn = null, lmenu = null, obs = null, q = [], raf = 0;
 try { theme = localStorage.getItem("ui-theme") === "light" ? "light" : "dark"; } catch (e) {}
 try { var sl = localStorage.getItem("ui-lang"); if (sl && N[sl]) lang = sl; } catch (e) {}
@@ -56,11 +58,32 @@ function watch(on) {
 }
 var OPT = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "aria-label", "title"] };
 function setLang(c, save) {
-  if (!N[c]) return; lang = c; R.lang = c;
-  if (save) try { localStorage.setItem("ui-lang", c); } catch (e) {}
+  if (!N[c]) return;
+  if (save) {
+    if (c === lang) return;
+    try { localStorage.setItem("ui-lang", c); } catch (e) {}
+    cookie(c); location.reload(); return;
+  }
+  lang = c; R.lang = c;
   if (obs) obs.disconnect();
-  walk(D.body); watch(c !== "en"); syncBtn(); if (lbtn) lbtn.querySelector(".nm").textContent = N[c];
+  walk(D.body); watch(false); syncBtn(); if (lbtn) lbtn.querySelector(".nm").textContent = N[c];
   [].forEach.call(lmenu ? lmenu.children : [], function (b) { b.className = b.getAttribute("data-l") === c ? "on" : ""; });
+}
+function cookie(c) {
+  /* tells the translator which language to show; English removes it */
+  var base = "path=/", p2 = "path=" + new URL(SRC, location.href).pathname.replace(/[^\/]*$/, "");
+  try {
+    [base, p2].forEach(function (p) { D.cookie = "googtrans=" + (c === "en" ? "; expires=Thu, 01 Jan 1970 00:00:00 GMT" : "/en/" + G[c]) + "; " + p; });
+  } catch (e) {}
+}
+function loadTranslator() {
+  if (window.__uiGT || lang === "en") return; window.__uiGT = 1;
+  var st = D.createElement("style");
+  st.textContent = "body{top:0!important}.goog-te-banner-frame,.skiptranslate>iframe,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}.goog-text-highlight{background:none!important;box-shadow:none!important}#google_translate_element{display:none}";
+  D.head.appendChild(st);
+  var d = D.createElement("div"); d.id = "google_translate_element"; D.body.appendChild(d);
+  window.uiGT = function () { try { new google.translate.TranslateElement({ pageLanguage: "en", includedLanguages: "zh-CN,nl,fr,ja,ar,es,de,pt,ru,hi,ko", autoDisplay: false }, "google_translate_element"); } catch (e) {} };
+  var sc = D.createElement("script"); sc.src = "https://translate.google.com/translate_a/element.js?cb=uiGT"; sc.async = true; D.body.appendChild(sc);
 }
 function syncBtn() {
   if (!btn) return; var l = theme === "light", s = tt(l ? "Dark mode" : "Light mode");
@@ -90,8 +113,9 @@ function init() {
   D.addEventListener("keydown", function (e) { if (e.key === "Escape" && lmenu) lmenu.hidden = true; });
   var ft = D.querySelector("footer");
   if (ft) { w.style.marginInlineStart = "auto"; ft.appendChild(w); } else { var bar = D.createElement("div"); bar.className = "ui-lbar"; bar.appendChild(w); D.body.appendChild(bar); }
-  setLang(lang, false); syncBtn();
-  window.addEventListener("storage", function (e) { if (e.key === "ui-theme") setTheme(e.newValue === "light" ? "light" : "dark"); if (e.key === "ui-lang" && N[e.newValue]) setLang(e.newValue, false); });
+  w.setAttribute("translate", "no"); w.className += " notranslate"; btn.setAttribute("translate", "no"); btn.className += " notranslate";
+  setLang(lang, false); syncBtn(); cookie(lang); loadTranslator();
+  window.addEventListener("storage", function (e) { if (e.key === "ui-theme") setTheme(e.newValue === "light" ? "light" : "dark"); if (e.key === "ui-lang" && N[e.newValue] && e.newValue !== lang) { cookie(e.newValue); location.reload(); } });
 }
 if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", init); else init();
 })();
