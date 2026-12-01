@@ -69,24 +69,30 @@ function go(id, arg) {
   say(n.t, n.c, n.end ? { after: function () { setTimeout(close, 1700); } } : null);
 }
 var RULES = [
- [/\b(save|saving|bookmark|favou?rite|favorites)\b/, N.h1.t],
- [/\b(text size|font|bigger|smaller|larger|letters)\b/, "Within a tale, press A\u2212 to make the letters smaller or A+ to make them larger."],
- [/\b(listen|audio|aloud|voice|read to me)\b/, N.h2.t],
- [/\b(dark|light|theme|night mode|day mode|sun|moon)\b/, N.h3.t],
- [/\b(language|languages|translate|translation|arabic|french|spanish|japanese|chinese|german|dutch|portuguese|russian|hindi|korean)\b/, N.h4.t],
- [/\b(sign ?in|log ?in|sign ?up|register|account|password)\b/, "Press SIGN IN at the top of the page and follow the steps. I am afraid I cannot mend a forgotten password myself."],
- [/\b(free|cost|price|pay|paid|money|subscription)\b/, "Every tale in this library is free to read, friend."],
- [/\b(write|writer|author|publish|submit|apply)\b/, "Wouldst thou write for us? Seek \u201cWrite for us\u201d at the foot of the page, and send thine application."],
- [/\b(contact|report|problem|bug|complain)\b/, "The Privacy page, at the foot of every page, tells how to reach the keepers of this place."],
- [/\b(privacy|data|cookies)\b/, "Our Privacy page, at the foot of every page, explains what is kept and why."],
- [/\b(who|about|ui books)\b/, N.who.t],
- [/\b(recommend|suggest|tale|tales|story|stories|book|books|read next)\b/, null, "tale"],
- [/\b(thanks|thank you|thx)\b/, "Twas my pleasure, friend. May thy lantern burn bright."],
- [/\b(hello|hi|hey|hail|greetings)\b/, "Hail to thee, friend! How may I serve thee?"]
+ [/\b(save|saving|bookmark|favou?rite|favorites)\b/, N.h1.t, null, "s"],
+ [/\b(text size|font|bigger|smaller|larger|letters)\b/, "Within a tale, press A\u2212 to make the letters smaller or A+ to make them larger.", null, "s"],
+ [/\b(listen|audio|aloud|voice|read to me)\b/, N.h2.t, null, "s"],
+ [/\b(dark|light|theme|night mode|day mode|sun|moon)\b/, N.h3.t, null, "s"],
+ [/\b(language|languages|translate|translation|arabic|french|spanish|japanese|chinese|german|dutch|portuguese|russian|hindi|korean)\b/, N.h4.t, null, "s"],
+ [/\b(sign ?in|log ?in|sign ?up|register|account|password)\b/, "Press SIGN IN at the top of the page and follow the steps. I am afraid I cannot mend a forgotten password myself.", null, "s"],
+ [/\b(free|cost|price|pay|paid|money|subscription)\b/, "Every tale in this library is free to read, friend.", null, "s"],
+ [/\b(write|writer|author|publish|submit|apply)\b/, "Wouldst thou write for us? Seek \u201cWrite for us\u201d at the foot of the page, and send thine application.", null, "s"],
+ [/\b(contact|report|problem|bug|complain)\b/, "The Privacy page, at the foot of every page, tells how to reach the keepers of this place.", null, "s"],
+ [/\b(privacy|data|cookies)\b/, "Our Privacy page, at the foot of every page, explains what is kept and why.", null, "s"],
+ [/\b(who (are|made|runs|tends|owns|wrote this)|ui books)\b/, N.who.t, null, "g"],
+ [/\b(recommend|suggest|tale|tales|story|stories|book|books|read next)\b/, null, "tale", "g"],
+ [/\b(thanks|thank you|thx)\b/, "Twas my pleasure, friend. May thy lantern burn bright.", null, "c"],
+ [/\b(hello|hi|hey|hail|greetings)\b/, "Hail to thee, friend! How may I serve thee?", null, "c"]
 ];
-function faq(q) {
-  var t = " " + q.toLowerCase().replace(/[^a-z0-9\s]/g, " ") + " ";
-  for (var i = 0; i < RULES.length; i++) if (RULES[i][0].test(t)) return { t: RULES[i][1], act: RULES[i][2] };
+function faq(q, gen) {
+  var t = " " + q.toLowerCase().replace(/[^a-z0-9\s]/g, " ") + " ", wc = q.trim().split(/\s+/).length;
+  for (var i = 0; i < RULES.length; i++) {
+    var r = RULES[i]; if (!r[0].test(t)) continue;
+    if (r[3] === "g" && !gen) continue;
+    if (r[3] === "c" && wc > 3) continue;
+    if (r[3] === "s" && wc > 8 && !gen) continue;
+    return { t: r[1], act: r[2] };
+  }
   return null;
 }
 function capLeft() {
@@ -95,16 +101,23 @@ function capLeft() {
 function bump() { try { var d = new Date().toISOString().slice(0, 10), s = JSON.parse(localStorage.getItem("ui-npc-n") || "{}"); if (s.d !== d) s = { d: d, n: 0 }; s.n++; localStorage.setItem("ui-npc-n", JSON.stringify(s)); } catch (e) {} }
 function ask(q) {
   q = q.trim().slice(0, 300); if (!q || busy) return;
-  var f = faq(q);
+  var f = faq(q, false);
   if (f) { hist = []; if (f.act === "tale") { go("tale"); return; } el.inp.value = ""; say(f.t, [["Another question", "free"], ["Back to the hall", "greet"]], { q: q }); return; }
   if (capLeft() <= 0) { say("I grow weary, friend, and my voice is spent for today. Return on the morrow, and we shall speak again.", [["Back to the hall", "greet"]], { q: q }); return; }
   busy = true; el.inp.value = ""; el.inp.disabled = true; say("\u2026 the keeper strokes his beard \u2026", null, { q: q });
   hist.push({ role: "user", content: q }); hist = hist.slice(-6); bump();
   var ac = new AbortController(), to = setTimeout(function () { ac.abort(); }, 25000);
+  var dbg = "", shown = q;
   fetch(API, { method: "POST", signal: ac.signal, headers: { "content-type": "application/json", apikey: KEY }, body: JSON.stringify({ messages: hist, tales: tales().slice(0, 12).map(function (x) { return x.t; }) }) })
-    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (r) { if (!r.ok) { dbg = "status " + r.status; return r.text().then(function (x) { dbg += " " + x.slice(0, 140); throw 0; }); } return r.json(); })
     .then(function (d) { var t = String((d && d.reply) || "").trim(); if (!t) throw 0; hist.push({ role: "assistant", content: t }); say(t, [["Another question", "free"], ["Back to the hall", "greet"]], { q: q }); })
-    .catch(function () { hist.pop(); say("Alas, the lantern flickers and I cannot hear thee well just now. Try again in a little while, or ask me one of the matters in my hall.", [["Show me the hall", "greet"]], { q: q }); })
+    .catch(function () {
+      hist.pop(); if (!dbg) dbg = "network or permission error (CORS)";
+      if (/keeper=debug/.test(location.search)) shown = q + "  [debug: " + dbg + "]";
+      var g = faq(q, true);
+      if (g) { if (g.act === "tale") { go("tale"); return; } say(g.t, [["Another question", "free"], ["Back to the hall", "greet"]], { q: shown }); return; }
+      say("Alas, the lantern flickers and I cannot hear thee well just now. Try again in a little while, or ask me one of the matters in my hall.", [["Show me the hall", "greet"]], { q: shown });
+    })
     .then(function () { clearTimeout(to); busy = false; el.inp.disabled = false; if (mode === "free") el.inp.focus(); });
 }
 function openBox() { open = true; el.bx.hidden = false; el.hi.hidden = true; go("greet"); }
