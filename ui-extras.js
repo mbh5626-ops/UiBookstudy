@@ -1,0 +1,116 @@
+/* Ui Books extras, loaded on every page by ui-shared.js:
+   1. Sign-up worth it: guest limits, saved profile picture/name shown, "For you" row from favourite genres
+   2. Keep the lantern lit: daily reading streak
+   3. Cozy sounds: fire or rain, made in the browser (no files)
+   Everything here is stored on the reader's own device or read from the signed-in account's saved preferences. */
+(function () {
+"use strict";
+var D = document, R = D.documentElement;
+if (window.__uiExtras) return; window.__uiExtras = 1;
+var SRC = (D.currentScript && D.currentScript.src) || location.href;
+var WELCOME = new URL("welcome.html", SRC).href;
+var FREE_CHAPTERS = 1;
+var BOT = /bot|crawl|spider|slurp|google|bing|facebookexternalhit|twitter|whatsapp/i.test(navigator.userAgent);
+function $(i) { return D.getElementById(i); }
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+function day(off) { var d = new Date(); d.setDate(d.getDate() - (off || 0)); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function sess() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.+-auth-token$/.test(k)) { var s = JSON.parse(localStorage.getItem(k)); if (s && s.user) return s; } } } catch (e) {} return null; }
+function prefs() { var s = sess(); return (s && s.user.user_metadata && s.user.user_metadata.prefs) || null; }
+var CSS = ".ui-ib{position:relative;flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--ln,rgba(190,160,255,.3));background:var(--gl,rgba(12,7,32,.6));cursor:pointer;padding:0;display:grid;place-items:center;color:var(--ink,#f4ead2);-webkit-tap-highlight-color:transparent}.ui-ib:hover{border-color:var(--gold,#e0b45a)}.ui-ib svg{width:22px;height:22px;overflow:visible}"
++ ".ui-ib.ui-fx{position:fixed;top:14px;z-index:60}.ui-ib b{position:absolute;right:-5px;bottom:-5px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#e0b45a;color:#2a1606;font:700 11px/17px Georgia,serif;text-align:center}"
++ ".ui-lg{opacity:calc(.12 + var(--lv,0)*.88)}.ui-ib.lit .ui-fl{animation:uiFl 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes uiFl{from{transform:scale(.92)}to{transform:scale(1.08)}}"
++ ".ui-ib.on{border-color:var(--gold,#e0b45a);box-shadow:0 0 14px rgba(224,180,90,.5)}"
++ ".ui-pop{position:fixed;z-index:80;width:min(86vw,270px);box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid rgba(190,160,255,.3);background:#120a2e;color:#f4ead2;box-shadow:0 14px 40px rgba(0,0,0,.45);font:16px/1.45 Georgia,serif}:root[data-theme=light] .ui-pop{background:#fffaf0;color:#30233f;border-color:rgba(93,62,122,.25)}.ui-pop[hidden]{display:none}.ui-pop h4{margin:0 0 4px;font:700 16px Georgia,serif;color:var(--gold,#e0b45a)}.ui-pop p{margin:4px 0}"
++ ".ui-dots{display:flex;gap:6px;margin-top:8px}.ui-dots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(224,180,90,.6)}.ui-dots i.on{background:radial-gradient(#fff3c4,#e0b45a);box-shadow:0 0 8px rgba(224,180,90,.8)}"
++ ".ui-ts{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:90;max-width:88vw;padding:10px 16px;border-radius:99px;background:#120a2e;color:#f4ead2;border:1px solid var(--gold,#e0b45a);font:16px Georgia,serif;box-shadow:0 10px 30px rgba(0,0,0,.4)}.ui-ts[hidden]{display:none}"
++ ".ui-lock{margin:22px 0;padding:22px;border-radius:16px;border:1px solid var(--gold,#e0b45a);background:linear-gradient(180deg,rgba(224,180,90,.12),rgba(224,180,90,.04));text-align:center}.ui-lock h3{margin:0 0 6px;color:var(--gold,#e0b45a)}.ui-lock p{margin:0 0 14px;color:var(--mu,#a9a1c8)}.ui-lock a{display:inline-block;padding:11px 20px;border-radius:99px;background:linear-gradient(90deg,var(--g1,#7d55d7),var(--g2,#d9546e));color:#fff;text-decoration:none;font:700 15px Georgia,serif;letter-spacing:.04em}"
++ ".ui-fy .chs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ui-fy button{cursor:pointer;display:inline-flex;gap:8px;align-items:baseline;padding:8px 14px;border-radius:99px;border:1px solid var(--ln,rgba(190,160,255,.3));background:var(--gl,rgba(12,7,32,.5));color:var(--ink,#f4ead2);font:600 16px Georgia,serif}.ui-fy button:hover{border-color:var(--gold,#e0b45a)}.ui-fy small{color:var(--mu,#a9a1c8);font-size:12px;letter-spacing:.08em;text-transform:uppercase}"
++ "[dir=rtl] .ui-ib b{right:auto;left:-5px}@media(prefers-reduced-motion:reduce){.ui-ib *{animation:none!important}}";
+var st = D.createElement("style"); st.textContent = CSS; D.head.appendChild(st);
+/* ---------- toast + popover ---------- */
+var ts = D.createElement("div"); ts.className = "ui-ts"; ts.hidden = true; ts.setAttribute("role", "status"); D.body.appendChild(ts);
+var tt; function toast(m) { ts.textContent = m; ts.hidden = false; clearTimeout(tt); tt = setTimeout(function () { ts.hidden = true; }, 4500); }
+var pop = D.createElement("div"); pop.className = "ui-pop"; pop.hidden = true; D.body.appendChild(pop);
+var popFor = null;
+function showPop(btn, html) { if (popFor === btn && !pop.hidden) { pop.hidden = true; return; } popFor = btn; pop.innerHTML = html; pop.hidden = false; var r = btn.getBoundingClientRect(), w = pop.offsetWidth; var l = R.dir === "rtl" ? r.left : r.right - w; pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, l)) + "px"; pop.style.top = (r.bottom + 8) + "px"; }
+D.addEventListener("click", function (e) { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest(".ui-ib")) pop.hidden = true; });
+D.addEventListener("keydown", function (e) { if (e.key === "Escape") pop.hidden = true; });
+/* ---------- buttons next to the sun/moon switch ---------- */
+var tg = null, bLn = null, bSd = null;
+function place(btn) {
+  if (tg.classList.contains("ui-fix")) { btn.classList.add("ui-fx"); btn.style.right = btn.dataset.off + "px"; D.body.appendChild(btn); }
+  else tg.parentNode.insertBefore(btn, tg);
+}
+function mkBtn(cls, label, off) { var b = D.createElement("button"); b.type = "button"; b.className = "ui-ib " + cls; b.setAttribute("aria-label", label); b.setAttribute("title", label); b.dataset.off = off; return b; }
+/* ---------- 2. lantern streak ---------- */
+function load() { try { var s = JSON.parse(localStorage.getItem("ui-streak") || "{}"); return { n: s.n || 0, best: s.best || 0, days: s.days || [] }; } catch (e) { return { n: 0, best: 0, days: [] }; } }
+function save(s) { try { localStorage.setItem("ui-streak", JSON.stringify(s)); } catch (e) {} }
+function current(s) { var l = s.days[s.days.length - 1]; return (l === day(0) || l === day(1)) ? s.n : 0; }
+var LAMP = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ui-lg" cx="12" cy="13" r="10" fill="#ffcf6a"/><path d="M12 2.5q0-1.5 2-1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8.5 5h7l-1.2-2.2h-4.6z" fill="currentColor"/><rect x="8" y="5" width="8" height="13" rx="2" fill="#ffcf6a" stroke="currentColor" stroke-width="1.4"/><path class="ui-fl" d="M12 8.5c2 2 2.4 3.6 0 6.6-2.4-3-2-4.6 0-6.6z" fill="#e8741a"/><path d="M7.5 18h9l-1 3h-7z" fill="currentColor"/></svg>';
+function paintStreak() { var s = load(), n = current(s); bLn.style.setProperty("--lv", Math.min(1, n / 14)); bLn.classList.toggle("lit", n > 0); var b = bLn.querySelector("b"); if (b) b.remove(); if (n > 0) { b = D.createElement("b"); b.textContent = n; bLn.appendChild(b); } bLn.setAttribute("aria-label", "Lantern streak: " + n + (n === 1 ? " day" : " days")); }
+function streakHtml() { var s = load(), n = current(s), dots = ""; for (var i = 6; i >= 0; i--) dots += '<i class="' + (s.days.indexOf(day(i)) > -1 ? "on" : "") + '"></i>'; return "<h4>" + (n > 0 ? "Thy lantern burns" : "Thy lantern is dim") + "</h4><p>" + (n > 0 ? n + (n === 1 ? " day" : " days") + " in a row. Best: " + Math.max(s.best, n) + "." : "Read a few moments today to light it.") + "</p><div class=\"ui-dots\">" + dots + "</div><p style=\"font-size:14px;opacity:.8\">Read for half a minute each day to keep it lit. Kept on this device.</p>"; }
+var secs = 0;
+function reading() { if (D.hidden) return false; var rd = $("v-reader"); if (rd) return !rd.hidden; return !!D.querySelector("article.read"); }
+function tick() { if (!reading()) return; secs++; if (secs === 25) lightToday(); }
+function lightToday() { var s = load(), t = day(0); if (s.days.indexOf(t) > -1) return; s.n = (s.days[s.days.length - 1] === day(1)) ? s.n + 1 : 1; s.best = Math.max(s.best, s.n); s.days.push(t); s.days = s.days.slice(-60); save(s); paintStreak(); toast(s.n === 1 ? "Thy lantern is lit. Return tomorrow to keep it burning." : "Lantern lit: day " + s.n + " in a row!"); }
+/* ---------- 3. cozy sounds ---------- */
+var AC = null, master = null, timer = 0, mode = "off", srcs = [];
+try { mode = localStorage.getItem("ui-amb") || "off"; } catch (e) {}
+var ICON = { off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>', fire: '<svg viewBox="0 0 24 24" fill="none" stroke="#ff9a3c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.4 1.4 1 2 1.8 2.2C10.5 8 11 5.5 12 3z"/></svg>', rain: '<svg viewBox="0 0 24 24" fill="none" stroke="#7fb8ff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14.5a4 4 0 0 1 .5-7.9A5 5 0 0 1 17 8a3.3 3.3 0 0 1 0 6.5z"/><path d="M9 17.5l-1 2.5M13 17.5l-1 2.5M17 17.5l-1 2.5"/></svg>' };
+var LABEL = { off: "Cozy sounds: off", fire: "Cozy sounds: crackling fire", rain: "Cozy sounds: soft rain" };
+function nbuf(kind, sec) { var n = Math.floor(AC.sampleRate * sec), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0), last = 0; for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; if (kind === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; } return b; }
+function chain(buf, nodes, gain) { var s = AC.createBufferSource(); s.buffer = buf; s.loop = true; var p = s; nodes.forEach(function (n) { p.connect(n); p = n; }); var g = AC.createGain(); g.gain.value = gain; p.connect(g); g.connect(master); s.start(); srcs.push(s); }
+function filt(type, f, q) { var n = AC.createBiquadFilter(); n.type = type; n.frequency.value = f; if (q) n.Q.value = q; return n; }
+function crack() { if (!AC || mode !== "fire") return; var t = AC.currentTime, s = AC.createBufferSource(); s.buffer = nbuf("white", 0.12); var b = filt("bandpass", 1200 + Math.random() * 3800, 1.8), g = AC.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25 + Math.random() * 0.5, t + 0.003); g.gain.exponentialRampToValueAtTime(0.001, t + 0.03 + Math.random() * 0.06); s.connect(b); b.connect(g); g.connect(master); s.start(t); s.stop(t + 0.14); timer = setTimeout(crack, 70 + Math.random() * 520); }
+function stopSound() { clearTimeout(timer); srcs.forEach(function (s) { try { s.stop(); } catch (e) {} }); srcs = []; if (master) { try { master.disconnect(); } catch (e) {} master = null; } }
+function startSound() {
+  stopSound(); if (mode === "off") return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { return; }
+  master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination); master.gain.linearRampToValueAtTime(0.5, AC.currentTime + 1.5);
+  if (mode === "rain") { chain(nbuf("white", 3), [filt("highpass", 900), filt("lowpass", 6500)], 0.2); chain(nbuf("brown", 3), [filt("lowpass", 350)], 0.35); }
+  else { chain(nbuf("brown", 3), [filt("lowpass", 240)], 0.6); chain(nbuf("white", 3), [filt("bandpass", 3200, 0.5)], 0.03); crack(); }
+}
+function paintSound() { bSd.innerHTML = ICON[mode]; bSd.setAttribute("aria-label", LABEL[mode]); bSd.setAttribute("title", LABEL[mode]); bSd.classList.toggle("on", mode !== "off"); }
+function armResume() { if (mode === "off") return; var go = function () { D.removeEventListener("pointerdown", go, true); D.removeEventListener("keydown", go, true); if (mode !== "off" && !master) startSound(); }; D.addEventListener("pointerdown", go, true); D.addEventListener("keydown", go, true); }
+D.addEventListener("visibilitychange", function () { if (!AC) return; if (D.hidden) AC.suspend(); else if (mode !== "off") AC.resume(); });
+window.UiAmb = { mode: function () { return mode; }, ctx: function () { return AC; }, master: function () { return master; } };
+/* ---------- 1. sign-up worth it ---------- */
+function isGuest() { return !BOT && !sess(); }
+function lockCard() { var d = D.createElement("div"); d.className = "ui-lock"; d.innerHTML = "<h3>The next chapter awaits</h3><p>The first chapter is free for everyone. Sign in, it is free too, to keep reading, save thy place and keep thy library on every device.</p><a href=\"" + WELCOME + "\">SIGN IN OR CREATE ACCOUNT</a>"; return d; }
+var busy = false;
+function gate() {
+  if (busy || !isGuest()) return; busy = true;
+  var rd = $("rd");
+  if (rd && !rd.querySelector(".ui-lock")) { var on = rd.querySelector(".chip.on[data-c]"); if (on && +on.getAttribute("data-c") >= FREE_CHAPTERS) { var ps = rd.querySelectorAll(":scope > p"); [].forEach.call(ps, function (p) { p.remove(); }); rd.appendChild(lockCard()); } }
+  var art = D.querySelector("article.read"), m = /\/chapter-(\d+)\/?/.exec(location.pathname);
+  if (art && m && +m[1] > FREE_CHAPTERS && !art.querySelector(".ui-lock")) { var pp = [].filter.call(art.querySelectorAll(":scope > p"), function (p) { return !p.classList.contains("kick"); }); pp.slice(3).forEach(function (p) { p.style.display = "none"; }); var nav = art.querySelector(".pn"); art.insertBefore(lockCard(), nav || null); }
+  busy = false;
+}
+function paintAvatar() {
+  var p = prefs(); if (!p || !p.avatar) return;
+  ["us", "pav"].forEach(function (id) { var h = $(id), a = h && h.querySelector(".av"); if (!a || a.getAttribute("data-ui") === p.avatar.slice(0, 40)) return; a.textContent = ""; a.style.fontSize = ""; if (p.avatar.indexOf("data:image/") === 0) { var i = D.createElement("img"); i.alt = ""; i.src = p.avatar; a.appendChild(i); } else { a.textContent = p.avatar; a.style.fontSize = Math.round((a.offsetWidth || 40) * 0.55) + "px"; } a.setAttribute("data-ui", p.avatar.slice(0, 40)); });
+}
+var SIM = { epic: ["fantasy", "adventure"], folklore: ["fantasy", "historical"], "sci-fi": ["sci-fi", "science fiction"] };
+function forYou() {
+  var p = prefs(), home = $("v-home"); if (!p || !p.genres || !p.genres.length || !home || $("ui-fy")) return;
+  var want = p.genres.map(function (g) { return g.toLowerCase(); }), seen = {}, hits = [];
+  [].forEach.call(D.querySelectorAll("button.it[data-o]"), function (b) { var t = b.querySelector(".tt strong"), g = b.querySelector(".cv small"); if (!t || !g) return; var k = t.textContent.trim(), gg = g.textContent.trim().toLowerCase(); if (seen[k]) return; var all = [gg].concat(SIM[gg] || []); if (all.some(function (x) { return want.indexOf(x) > -1; })) { seen[k] = 1; hits.push({ t: k, g: g.textContent.trim(), b: b }); } });
+  if (!hits.length) return;
+  var sec = D.createElement("div"); sec.className = "gl ui-fy"; sec.id = "ui-fy"; sec.style.marginTop = "22px"; sec.innerHTML = "<h2>For you</h2><div class=\"chs\"></div>";
+  hits.slice(0, 8).forEach(function (h) { var b = D.createElement("button"); b.type = "button"; b.innerHTML = "<span></span><small></small>"; b.firstChild.textContent = h.t; b.lastChild.textContent = h.g; b.onclick = function () { h.b.click(); }; sec.querySelector(".chs").appendChild(b); });
+  var two = home.querySelector(".two"); home.insertBefore(sec, two || null);
+}
+/* ---------- start ---------- */
+function init() {
+  tg = D.querySelector(".ui-tg"); if (!tg) { setTimeout(init, 200); return; }
+  bLn = mkBtn("ui-ln", "Lantern streak", 100); bLn.innerHTML = LAMP; bLn.onclick = function () { showPop(bLn, streakHtml()); };
+  bSd = mkBtn("ui-sd", "Cozy sounds", 144); bSd.onclick = function () { mode = mode === "off" ? "fire" : mode === "fire" ? "rain" : "off"; try { localStorage.setItem("ui-amb", mode); } catch (e) {} paintSound(); startSound(); };
+  place(bSd); place(bLn); paintStreak(); paintSound(); armResume();
+  setInterval(tick, 1000);
+  var mo = new MutationObserver(function () { if (!mo.q) mo.q = requestAnimationFrame(function () { mo.q = 0; gate(); paintAvatar(); forYou(); }); });
+  mo.observe(D.body, { childList: true, subtree: true });
+  gate(); paintAvatar(); forYou();
+  window.addEventListener("hashchange", function () { setTimeout(function () { gate(); forYou(); }, 150); });
+}
+if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", init); else init();
+})();
