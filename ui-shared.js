@@ -18,7 +18,7 @@ function mark(r) {
   if (!r || r.nodeType !== 1) return;
   var l = r.matches && r.matches(NT) ? [r] : [];
   [].forEach.call(r.querySelectorAll(NT), function (e) { l.push(e); });
-  l.forEach(function (e) { e.setAttribute("translate", "no"); e.classList.add("notranslate"); });
+  l.forEach(function (e) { e.setAttribute("translate", "no"); e.classList.add("notranslate"); if (R.dir === "rtl") e.setAttribute("dir", "ltr"); });
 }
 function guard() {
   mark(D.body);
@@ -29,7 +29,7 @@ try { theme = localStorage.getItem("ui-theme") === "light" ? "light" : "dark"; }
 try { var sl = localStorage.getItem("ui-lang"); if (sl && N[sl]) lang = sl; } catch (e) {}
 function setTheme(t) { theme = t; if (t === "light") R.setAttribute("data-theme", "light"); else R.removeAttribute("data-theme"); syncBtn(); }
 setTheme(theme);
-if (lang !== "en") R.lang = lang;
+if (lang !== "en") { R.lang = lang; R.dir = lang === "ar" ? "rtl" : "ltr"; }
 function tt(k) { return lang === "en" || !M[lang] ? k : (M[lang][k.toLowerCase()] || k); }
 function tx(o) {
   if (lang === "en" || !M[lang]) return o;
@@ -76,7 +76,7 @@ function setLang(c, save) {
     try { localStorage.setItem("ui-lang", c); } catch (e) {}
     cookie(c); location.reload(); return;
   }
-  lang = c; R.lang = c;
+  lang = c; R.lang = c; R.dir = c === "ar" ? "rtl" : "ltr";
   if (obs) obs.disconnect();
   walk(D.body); watch(false); syncBtn(); if (lbtn) lbtn.querySelector(".nm").textContent = N[c];
   [].forEach.call(lmenu ? lmenu.children : [], function (b) { b.className = b.getAttribute("data-l") === c ? "on" : ""; });
@@ -128,6 +128,7 @@ function init() {
   w.setAttribute("translate", "no"); w.className += " notranslate"; btn.setAttribute("translate", "no"); btn.className += " notranslate";
   if (lang !== "en") guard();
   setLang(lang, false); syncBtn(); cookie(lang); loadTranslator();
+  try { var xj = D.createElement("script"); xj.src = new URL("ui-extras.js", SRC).href; xj.defer = true; D.body.appendChild(xj); } catch (e) {}
   try { var nj = D.createElement("script"); nj.src = new URL("ui-npc.js", SRC).href; nj.defer = true; D.body.appendChild(nj); } catch (e) {}
   window.addEventListener("storage", function (e) { if (e.key === "ui-theme") setTheme(e.newValue === "light" ? "light" : "dark"); if (e.key === "ui-lang" && N[e.newValue] && e.newValue !== lang) { cookie(e.newValue); location.reload(); } });
 }
