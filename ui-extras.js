@@ -113,5 +113,45 @@ function init() {
   gate(); paintAvatar(); forYou();
   window.addEventListener("hashchange", function () { setTimeout(function () { gate(); forYou(); }, 150); });
 }
-if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", init); else init();
+/* ---------- new chapters show up at once on the pre-built book and chapter pages ---------- */
+var SBU = "https://cqamtbmrlkkerwpnypdh.supabase.co", SBK = "sb_publishable_KGq6gw1-ItPA-VBDXgKoNA_cv2LWxil", ROOT = new URL("./", SRC).href;
+function liveChapters(id) {
+  return fetch(SBU + "/rest/v1/book_chapters?select=chapter_number,title&book_id=eq." + encodeURIComponent(id) + "&order=chapter_number.asc", { headers: { apikey: SBK, Accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+}
+function liveUrl(id, n) { return ROOT + "?book=" + encodeURIComponent(id) + "&ch=" + n; }
+function liveFill() {
+  if (BOT || typeof fetch !== "function") return;
+  var book = D.querySelector("article.book[data-book]"), read = D.querySelector("article.read[data-book]");
+  var art = book || read; if (!art) return;
+  var id = art.getAttribute("data-book");
+  liveChapters(id).then(function (rows) {
+    if (!rows || !rows.length) return;
+    var have = [].map.call(D.querySelectorAll(".chl a"), function (a) { var m = /chapter-(\d+)/.exec(a.getAttribute("href") || ""); return m ? +m[1] : 0; });
+    if (book) {
+      var fresh = rows.filter(function (r) { return have.indexOf(r.chapter_number) < 0; });
+      if (!fresh.length) return;
+      var ol = D.querySelector(".chl");
+      if (!ol) { var sec = D.createElement("section"); sec.className = "gl"; sec.innerHTML = '<h2>Chapters</h2><ol class="chl" style="list-style:none"></ol>'; book.parentNode.insertBefore(sec, book.nextSibling); ol = sec.querySelector("ol"); }
+      fresh.forEach(function (r) { var li = D.createElement("li"); li.innerHTML = '<span></span><a></a> <small style="color:var(--gold,#e0b45a)">new</small>'; li.firstChild.textContent = r.chapter_number; var a = li.querySelector("a"); a.textContent = r.title || "Chapter " + r.chapter_number; a.href = liveUrl(id, r.chapter_number); ol.appendChild(li); });
+    } else {
+      var cur = +read.getAttribute("data-chapter"), nxt = rows.filter(function (r) { return r.chapter_number > cur; })[0], pn = D.querySelector(".pn");
+      if (!nxt || !pn || [].some.call(pn.querySelectorAll("a"), function (a) { return /NEXT CHAPTER/i.test(a.textContent); })) return;
+      var b = D.createElement("a"); b.className = "btn"; b.href = liveUrl(id, nxt.chapter_number); b.textContent = "NEXT CHAPTER \u203a"; pn.insertBefore(b, pn.lastElementChild);
+    }
+  });
+}
+function openChapterParam() {
+  var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+  var n = +q.get("ch"); if (!n || !q.get("book")) return;
+  var tries = 0, went = false;
+  var iv = setInterval(function () {
+    if (++tries > 70) { clearInterval(iv); return; }
+    if (!went) { if (location.hash === "#book" || tries > 18) { location.hash = "#reader"; went = true; } return; }
+    var chip = [].filter.call(D.querySelectorAll("#rd .chip[data-c]"), function (c) { return c.textContent.trim() === "Chapter " + n; })[0];
+    if (chip) { chip.click(); clearInterval(iv); }
+  }, 250);
+}
+function boot() { init(); liveFill(); openChapterParam(); }
+if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", boot); else boot();
 })();
