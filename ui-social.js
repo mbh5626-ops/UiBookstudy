@@ -409,7 +409,7 @@ function patchStats() {
   L.c.forEach(function (k) { chs[k] = 1; bks[bookOf(k)] = 1; });
   var prog = lsJson("uiprog", {}); Object.keys(prog).forEach(function (id) { bks[id] = 1; });
   days.concat(L.d).forEach(function (x) { dset[x] = 1; });
-  (W.saved || []).forEach(function (i) { if (B[i] && B[i].id) { sv[B[i].id] = 1; } });
+  (W.saved || []).forEach(function (i) { if (B[i] && B[i].id && !B[i].off) { sv[B[i].id] = 1; } });
   lsJson("uibooks2", []).forEach(function (id) { sv[id] = 1; });
   var nBooks = Object.keys(bks).length, nCh = Object.keys(chs).length, nSaved = Object.keys(sv).length, streak = 0, d = new Date();
   while (dset[d.toISOString().slice(0, 10)]) { streak++; d.setDate(d.getDate() - 1); }
@@ -461,7 +461,7 @@ function hideAll() {
 }
 function decorate() {
   try {
-    trackView(); footerLinks(); ensureCalmButton();
+    restoreShared(); keepShared(); trackView(); footerLinks(); ensureCalmButton(); ensureInstallButton();
     if (off) { hideAll(); return; }
     decorateFollow(); decorateChapter(); ensureBell(); paintFollow(); paintBell();
   } catch (e) { /* never break the page */ }
@@ -485,6 +485,7 @@ D.addEventListener("click", function (e) {
   var x;
   if ((x = t.closest("[data-fo]"))) { e.preventDefault(); e.stopPropagation(); toggleFollow(x.getAttribute("data-fo")); return; }
   if ((x = t.closest("[data-bm]"))) { e.preventDefault(); e.stopPropagation(); toggleBm(+x.getAttribute("data-bm")); return; }
+  if (t.closest("#uiInst")) { e.preventDefault(); installClick(); return; }
   if (t.closest("#uiCalm")) { e.preventDefault(); var turnOff = calmOn(); try { localStorage.setItem(CALM_KEY, turnOff ? "off" : "on"); } catch (er) { /* ignore */ } applyCalm(); return; }
   if (t.closest("#uiBell")) { e.preventDefault(); e.stopPropagation(); if (panelOpen) { closePanel(); } else { openPanel(); } return; }
   if ((x = t.closest("[data-uitab]"))) { tabSel = x.getAttribute("data-uitab"); paintPanel(); if (tabSel === "n") { scheduleSeen(); } return; }
@@ -539,9 +540,68 @@ function ensureCalmButton() {
     "html.ui-lite .bg{background:radial-gradient(ellipse at 50% 120%,#2a0f5c,transparent 62%),radial-gradient(ellipse at 85% -10%,rgba(63,198,184,.16),transparent 50%),#04020d}" +
     "html[data-theme=light].ui-lite .bg{background:radial-gradient(ellipse at 50% 120%,#e4d9f5,transparent 62%),#f4efe6}" +
     "html.ui-lite .ob,html.ui-lite .dl .cv{animation:none;transform:none}html.ui-lite #intro{animation-duration:.3s;animation-delay:1.2s}" +
-    "#uiCalm{cursor:pointer;margin:0}";
+    "#uiCalm{cursor:pointer;margin:0}" +
+    ".uiinst{cursor:pointer;border:1px solid var(--ln,rgba(190,160,255,.2));background:rgba(255,255,255,.05);color:var(--ink,#f4ead2);border-radius:99px;padding:6px 14px;font:500 12px Cinzel,serif;margin-left:6px}.uiinst:hover{border-color:var(--gold,#e0b45a);color:var(--gold,#e0b45a)}";
   D.head.appendChild(st);
 })();
+
+/* ---------- install as an app ----------
+   Registers the service worker (sw.js) and shows an "Install app" button in the footer when the browser
+   allows it (Android, desktop Chrome/Edge). On iPhone and iPad it shows how to add the site to the home screen. */
+var deferredInstall = null;
+function isStandalone() {
+  try { return (W.matchMedia && W.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; } catch (e) { return false; }
+}
+function isIos() {
+  var ua = navigator.userAgent || "";
+  return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function ensureInstallButton() {
+  var have = D.getElementById("uiInst");
+  var show = !isStandalone() && (!!deferredInstall || isIos());
+  if (!show) { if (have) { have.remove(); } return; }
+  if (have) { return; }
+  var host = isSpa ? D.querySelector("footer.ft > span") : D.querySelector("footer.ft");
+  if (!host) { return; }
+  var b = D.createElement("button"); b.type = "button"; b.id = "uiInst"; b.className = "uiinst";
+  b.textContent = "\u2B07 Install app"; host.appendChild(b);
+}
+W.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredInstall = e; schedule(); });
+W.addEventListener("appinstalled", function () { deferredInstall = null; schedule(); toast("Ui Books is installed."); });
+function installClick() {
+  if (deferredInstall) {
+    var p = deferredInstall; deferredInstall = null; schedule();
+    p.prompt(); if (p.userChoice && p.userChoice.then) { p.userChoice.then(noop, noop); }
+  } else if (isIos()) {
+    toast("Tap the Share button, then \u201cAdd to Home Screen\u201d.");
+  }
+}
+function registerWorker() {
+  if (!("serviceWorker" in navigator) || location.protocol !== "https:") { return; }
+  var go = function () { navigator.serviceWorker.register(ROOT + "sw.js").catch(noop); };
+  if (D.readyState === "complete") { go(); } else { W.addEventListener("load", go); }
+}
+
+/* ---------- keep the shared controls after a page swap ----------
+   The reading-music player changes pages without reloading (it replaces the header and footer).
+   The light/dark switch and the language button (ui-shared.js) live in that header and footer, so they
+   would disappear after the first swap. We remember them and put them back into the new header and footer. */
+var keepTg = null, keepLw = null;
+function keepShared() {
+  var t = D.querySelector(".ui-tg"), l = D.querySelector(".ui-lw");
+  if (t && D.body.contains(t)) { keepTg = t; }
+  if (l && D.body.contains(l)) { keepLw = l; }
+}
+function restoreShared() {
+  if (keepTg && !D.body.contains(keepTg)) {
+    var hd = D.querySelector("header.hd");
+    if (hd) { hd.appendChild(keepTg); }
+  }
+  if (keepLw && !D.body.contains(keepLw)) {
+    var ft = D.querySelector("footer");
+    if (ft) { keepLw.style.marginInlineStart = "auto"; ft.appendChild(keepLw); }
+  }
+}
 
 /* ---------- footer: add the Terms and Copyright links next to Privacy on every page ---------- */
 function footerLinks() {
@@ -556,6 +616,7 @@ function footerLinks() {
 }
 
 W.UiSocial = { refresh: decorate };
+registerWorker();
 applyCalm();
 wrapStats();
 decorate();

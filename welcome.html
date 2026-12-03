@@ -6,7 +6,6 @@
 <title>Welcome · Ui Books</title>
 <meta name="theme-color" content="#04020d">
 <meta name="robots" content="noindex">
-<script src="ui-intro.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -179,7 +178,7 @@ $("fm").onsubmit=function(e){e.preventDefault();var em=$("em").value.trim(),pw=$
  if(!sb)return msg("ms","Connection problem. Please try again.",1);
  if(!em||!pw)return msg("ms","…",1);msg("ms","…");
  var back=location.origin+location.pathname.replace(/welcome\.html$/,"");
- var q=mode==="signin"?sb.auth.signInWithPassword({email:em,password:pw}):sb.auth.signUp({email:em,password:pw,options:{data:{full_name:(em.split("@")[0]+"__").slice(0,40)},emailRedirectTo:back}});
+ var q=mode==="signin"?sb.auth.signInWithPassword({email:em,password:pw}):sb.auth.signUp({email:em,password:pw,options:{data:{full_name:(function(n){return(n.length<2?n+"_":n).slice(0,40)})(em.split("@")[0])},emailRedirectTo:back}});
  q.then(function(r){if(r.error)return msg("ms",r.error.message,1);
   if(r.data&&r.data.session){route(r.data.session.user)}else msg("ms","Check your email to confirm your account ✉")}).catch(function(){msg("ms","Network problem. Please try again.",1)})};
 function shown(){var a=$("ap");a.style.backgroundImage=av.indexOf("data:")===0?"url("+av+")":"";a.textContent=av&&av.indexOf("data:")!==0?av:(av?"":"📷")}
@@ -187,8 +186,11 @@ E.forEach(function(x){var b=document.createElement("button");b.type="button";b.t
 $("ap").onclick=function(){$("fi").click()};
 $("fi").onchange=function(){var fl=this.files[0];if(!fl)return;var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=c.height=128;var s=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);av=c.toDataURL("image/jpeg",.8);shown()};im.src=rd.result};rd.readAsDataURL(fl)};
 G.forEach(function(g){var b=document.createElement("button");b.type="button";b.textContent=g;b.onclick=function(){if(pick[g]){delete pick[g];b.className=""}else{pick[g]=1;b.className="on"}};$("ch").appendChild(b)});
+/* A chosen photo goes to the avatars storage bucket and the profile (like the profile page does). It is never put in the sign-in token. */
+function upAv(d){return fetch(d).then(function(r){return r.blob()}).then(function(bl){var st=sb.storage.from("avatars"),path=user.id+"/"+Date.now()+".jpg";return st.upload(path,bl,{contentType:"image/jpeg",cacheControl:"31536000",upsert:false}).then(function(r){if(r.error)throw r.error;return sb.from("profiles").update({avatar_url:st.getPublicUrl(path).data.publicUrl}).eq("id",user.id)})})}
 function fin(p,nm){if(!sb||!user)return go();
- sb.auth.updateUser({data:{prefs:p}}).then(function(){if(nm&&nm.length>=2&&nm.length<=40)return sb.from("profiles").update({display_name:nm}).eq("id",user.id)}).then(go,go)}
+ var pic=p.avatar&&p.avatar.indexOf("data:")===0?p.avatar:null;if(pic)p.avatar="";
+ (pic?upAv(pic).catch(function(){}):Promise.resolve()).then(function(){return sb.auth.updateUser({data:{prefs:p}})}).then(function(){if(nm&&nm.length>=2&&nm.length<=40)return sb.from("profiles").update({display_name:nm}).eq("id",user.id)}).then(go,go)}
 $("sv").onclick=function(){msg("m2","…");fin({done:1,avatar:av,genres:Object.keys(pick),lang:lang,theme:R.getAttribute("data-theme")||"dark"},$("un").value.trim())};
 $("sk").onclick=function(){fin({done:1})};
 
