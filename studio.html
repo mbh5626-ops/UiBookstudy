@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ui Studio – Your publishing dashboard</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#04020d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314082e'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='%23e0b45a' font-family='serif'%3EUi%3C/text%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem("ui-theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="ui-kinds.js"></script>
+<style>
+:root{color-scheme:dark;--ink:#f4ead2;--mu:#a9a1c8;--ln:rgba(190,160,255,.2);--gold:#e0b45a;--em:#d9546e;--teal:#3fc6b8;--gl:rgba(20,12,44,.82);--bg:#04020d;--ok:#5fd3a0;--warn:#f2b45f}
+:root[data-theme=light]{color-scheme:light;--ink:#30233f;--mu:#665c74;--ln:rgba(93,62,122,.24);--gold:#94600d;--em:#ad3554;--teal:#087f78;--gl:rgba(255,250,239,.92);--bg:#f4efe6;--ok:#0b7a4f;--warn:#9a5a0a}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 "Crimson Pro",Georgia,serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 120%,#2a0f5c,transparent 62%),radial-gradient(ellipse at 90% -10%,rgba(63,198,184,.16),transparent 50%)}
+:root[data-theme=light] body:before{background:radial-gradient(ellipse at 50% 120%,#e4d9f5,transparent 62%)}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:Cinzel,serif;font-weight:500}h1{font-size:clamp(24px,5vw,34px);line-height:1.15}h2{font-size:19px;margin-bottom:10px}h3{font-size:15px}
+.sub{color:var(--mu)}p{margin-bottom:10px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px 80px}
+.tb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1040px;margin:0 auto;padding:14px 16px}
+.logo{font:700 22px Cinzel,serif;color:var(--gold);text-shadow:0 0 14px rgba(224,180,90,.5)}.logo small{font:600 12px Cinzel,serif;letter-spacing:.2em;color:var(--ink);margin-left:8px}
+.tb .who{flex:1;min-width:120px;color:var(--mu);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gl{background:var(--gl);border:1px solid var(--ln);border-radius:20px;padding:20px;margin-bottom:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:11px 18px;font:700 12px Cinzel,serif;letter-spacing:.08em;background:linear-gradient(135deg,var(--gold),#b9822f);color:#2a1606;text-align:center}
+:root[data-theme=light] .btn{color:#fff8e8}
+.btn.t{background:linear-gradient(135deg,var(--teal),#1f7f9a);color:#04201e}
+.btn.g{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--ln)}
+.btn.dg{background:linear-gradient(135deg,#d9546e,#9a2142);color:#fff}
+.btn.k{background:var(--k-a);color:#160a02}
+.btn.sm{padding:8px 12px;font-size:11px}.btn:disabled{opacity:.5;cursor:default}
+.lk{background:none;border:0;color:var(--gold);text-decoration:underline;padding:0}
+.ib{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--ln);background:rgba(255,255,255,.06);color:var(--ink);font-size:16px;line-height:1}
+label.l{display:block;color:var(--mu);font-size:15px;margin:12px 0 4px}
+input,textarea,select{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--ln);border-radius:10px;padding:10px 14px;color:var(--ink);font:inherit;font-size:16px}
+:root[data-theme=light] input,:root[data-theme=light] textarea,:root[data-theme=light] select{background:rgba(255,255,255,.8)}
+textarea{resize:vertical;min-height:100px}input:disabled,textarea:disabled{opacity:.6}
+input[type=file]{padding:8px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:620px){.row2{grid-template-columns:1fr}}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.msg{min-height:22px;font-size:15px;margin:6px 0;color:var(--mu)}.msg.er{color:#ff8a9a}
+.center{text-align:center;padding:36px 0}
+/* filters */
+.fil{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip{border:1px solid var(--ln);background:rgba(255,255,255,.05);border-radius:99px;padding:6px 14px;font:600 12px Cinzel,serif;color:var(--mu)}
+.chip.on{background:var(--gold);color:#2a1606;border-color:var(--gold)}:root[data-theme=light] .chip.on{color:#fff8e8}
+.chip b{margin-left:5px}
+/* status badges (always an icon and a word, never colour alone) */
+.sb{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 11px;font:700 11px Cinzel,serif;letter-spacing:.05em;border:1px solid var(--ln);color:var(--mu);white-space:nowrap}
+.sb i{font-style:normal}
+.sb-scheduled{color:var(--warn);border-color:var(--warn);background:rgba(242,180,95,.12)}
+.sb-published{color:var(--ok);border-color:var(--ok);background:rgba(95,211,160,.12)}
+.sb-archived{opacity:.75}
+.sb-wait{color:var(--teal);border-color:var(--teal)}
+/* work cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.wc{display:flex;flex-direction:column;border:1px solid var(--ln);border-radius:20px;overflow:hidden;background:var(--gl);text-align:left;padding:0;transition:transform .2s,border-color .2s}
+.wc:hover,.wc:focus-visible{transform:translateY(-3px);border-color:var(--k-a)}
+.wc .kb{border-radius:0;padding:14px 16px;display:flex;align-items:center;gap:12px;min-height:74px}
+.wc .th{width:40px;height:56px;border-radius:3px 7px 7px 3px;overflow:hidden;background:rgba(0,0,0,.25);flex:none;display:grid;place-items:center;box-shadow:0 6px 12px -4px #000}.wc .th img{width:100%;height:100%;object-fit:cover}
+.wc .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.wc h3{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.wc .meta{color:var(--mu);font-size:15px}
+.add{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;min-height:200px;border:2px dashed var(--ln);border-radius:20px;background:transparent;color:var(--mu);font:600 13px Cinzel,serif;letter-spacing:.06em}
+.add:hover{border-color:var(--gold);color:var(--gold)}
+/* format picker */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:16px}
+.fc{display:flex;flex-direction:column;border:2px solid var(--ln);border-radius:20px;overflow:hidden;background:var(--gl);padding:0;text-align:left}
+.fc .kb{border-radius:0;padding:18px;min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}
+.fc .bd{padding:14px 16px;color:var(--mu);font-size:16px}
+.fc:hover,.fc.on{border-color:var(--k-a);box-shadow:0 0 0 3px var(--k-soft)}
+.fc.on .bd{color:var(--ink)}
+.fc h3{font-size:18px;color:var(--k-ink)}
+/* work header */
+.wh{padding:20px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px}
+.wh .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wh h1{color:var(--k-ink);overflow-wrap:anywhere}
+.wh .tags{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel.pub{border-color:var(--k-a);box-shadow:0 0 0 3px var(--k-soft)}
+/* parts */
+.pr{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}.pr:last-child{border:0}
+.pr .n{font:700 14px Cinzel,serif;color:var(--k-a)}
+.pr .t{min-width:0}.pr .t b{display:block;font:500 15px Cinzel,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:620px){.pr{grid-template-columns:30px 1fr}.pr .a{grid-column:1 / -1;justify-content:flex-start}}
+.cvrow{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.cov{width:120px;aspect-ratio:3/4.2;border-radius:3px 8px 8px 3px;overflow:hidden;background:linear-gradient(160deg,var(--k-1),var(--k-2));display:grid;place-items:center;color:var(--k-ink);font-size:13px;text-align:center;box-shadow:0 14px 24px -8px #000;padding:6px}.cov img{width:100%;height:100%;object-fit:cover;display:block}
+/* comic pages */
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.pc{border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.04);display:flex;flex-direction:column}
+.pc .im{aspect-ratio:3/4;background:rgba(0,0,0,.3);display:grid;place-items:center;position:relative}.pc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .no{position:absolute;left:8px;top:8px;background:var(--k-a);color:#160a02;font:700 12px Cinzel,serif;border-radius:99px;padding:2px 9px}
+.pc .ct{display:flex;gap:6px;padding:8px;align-items:center}.pc .ct input{padding:6px 8px;font-size:14px;flex:1;min-width:0}
+.drop{display:grid;place-items:center;gap:6px;border:2px dashed var(--k-a);border-radius:16px;padding:22px;text-align:center;color:var(--mu);background:var(--k-soft)}
+/* upcoming */
+.day{font:700 13px Cinzel,serif;letter-spacing:.08em;color:var(--mu);margin:18px 0 8px}
+.up{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:var(--gl)}
+.up .tm{font:700 16px Cinzel,serif;color:var(--warn);min-width:78px}
+.up .tt{flex:1;min-width:180px}.up .tt b{display:block;font:500 15px Cinzel,serif}
+/* modal */
+.mo{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:14px;background:rgba(2,1,8,.78);backdrop-filter:blur(6px)}
+.mo .box{width:min(720px,100%);max-height:94vh;overflow:auto;position:relative;background:var(--bg);border:1px solid var(--ln);border-radius:20px;padding:20px}
+.mo .x{position:absolute;right:12px;top:8px;background:none;border:0;font-size:26px;line-height:1;color:var(--mu)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;max-width:min(92vw,460px);padding:12px 18px;border-radius:14px;font-size:16px;background:var(--gl);border:1px solid var(--ln)}
+.hint{font-size:15px;color:var(--mu);margin:6px 0 0}
+.note{border-left:3px solid var(--k-a,var(--gold));padding:8px 12px;color:var(--mu);background:var(--k-soft,rgba(255,255,255,.04));border-radius:0 10px 10px 0;margin:10px 0}
+.login{max-width:420px;margin:10vh auto 0}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div class="wrap" id="app"><p class="center sub">Loading…</p></div>
+<div id="mo" class="mo" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){
+"use strict";
+const SB_URL="https://cqamtbmrlkkerwpnypdh.supabase.co",SB_KEY="sb_publishable_KGq6gw1-ItPA-VBDXgKoNA_cv2LWxil";
+const K=window.UiKinds;
+let sb=null;
+try{if(window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){sb=null}
+
+const BCOLS="id,title,author,genre,description,cover_url,cover_path,kind,status,published,publish_at,archived_at,approved_at,submitted_at,requested_publish_at,owner_id,created_at,updated_at";
+const PCOLS="id,book_id,chapter_number,title,status,publish_at,published_at,updated_at";
+const GENRES=["Fantasy","Epic","Romance","Adventure","Mystery","Sci-Fi","Horror","Drama","Historical","Folklore","Poetry"];
+const S={me:null,perms:{},owner:false,staff:false,canPublish:false,pen:"",works:[],parts:{},pages:{},
+  view:"home",id:null,ep:null,fKind:"",fStatus:"",newKind:"",dirty:false};
+
+/* ---------- small helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const wordCount=t=>(String(t).trim().match(/\S+/g)||[]).length;
+function slug(t){const s=String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48).replace(/-+$/,"");return s.length>=3?s:""}
+function toLocalInput(d){d=new Date(d);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())}
+function defaultWhen(){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);return toLocalInput(d)}
+function fmtWhen(iso){try{return new Date(iso).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
+function fmtDay(iso){try{return new Date(iso).toLocaleDateString([],{weekday:"long",month:"long",day:"numeric",year:"numeric"})}catch(e){return""}}
+function fmtTime(iso){try{return new Date(iso).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
+function relWhen(iso){const m=Math.round((new Date(iso)-Date.now())/60000);if(m<=0)return"due now";if(m<60)return"in "+m+" min";if(m<2880)return"in "+Math.round(m/60)+" h";return"in "+Math.round(m/1440)+" days"}
+function tzName(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return""}}
+function fe(e){const m=(e&&e.message)||"",c=e&&e.code;
+ if(c==="42501")return m&&m.length<140&&!/row-level security/i.test(m)?m:"You don\u2019t have permission to do that.";
+ if(c==="23505")return"That already exists. Try a different title.";
+ if(c==="23514")return"One of the values is not allowed. Check the lengths.";
+ if(/Failed to fetch|NetworkError|network/i.test(m))return"Network problem. Please try again.";
+ return m&&m.length<200?m:"Something went wrong. Please try again."}
+function toast(m,bad){const t=$("toast");t.textContent=m;t.style.borderColor=bad?"#ff8a9a":"";t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{t.hidden=true},5200)}
+const ck=r=>{if(r.error)throw r.error;return r.data};
+const one=r=>{if(r.error)throw r.error;if(!r.data||!r.data.length)throw{message:"That wasn\u2019t allowed, or it no longer exists."};return r.data[0]};
+async function run(btn,fn,ok){if(btn)btn.disabled=true;try{const r=await fn();if(ok)toast(ok);return r===undefined?true:r}catch(e){toast(fe(e),true);return null}finally{if(btn)btn.disabled=false}}
+function openModal(h,wide){const m=$("mo");m.innerHTML='<div class="box" role="dialog" aria-modal="true"><button class="x" data-act="mclose" aria-label="Close">\u00d7</button>'+h+'</div>';m.hidden=false;const f=m.querySelector("input:not([type=hidden]),textarea,button.btn");if(f&&!wide)f.focus()}
+function closeModal(){const m=$("mo");m.hidden=true;m.innerHTML="";S.modalDirty=false}
+function sBadge(st,when){const s=K.status[st]||K.status.draft;return'<span class="sb sb-'+esc(st)+'"><i>'+s.icon+'</i>'+s.label+(when?' \u00b7 '+esc(fmtWhen(when)):'')+'</span>'}
+const work=id=>S.works.find(b=>b.id===id);
+const partsOf=id=>S.parts[id]||[];
+const publicUrl=b=>"books/"+encodeURIComponent(b.id)+"/";
+
+/* ask for a date and time; resolves with an ISO string, or null if cancelled */
+function askWhen(o){return new Promise(res=>{
+ const init=o.initial?toLocalInput(o.initial):defaultWhen();
+ openModal('<h2>'+esc(o.title)+'</h2>'+(o.text?'<p class="sub">'+esc(o.text)+'</p>':'')+
+  '<label class="l" for="aw">Date and time</label><input id="aw" type="datetime-local" value="'+esc(init)+'" min="'+esc(toLocalInput(new Date(Date.now()+120000)))+'">'+
+  '<p class="hint">Your local time'+(tzName()?' ('+esc(tzName())+')':'')+'. It goes live automatically within a minute of this time. You don\u2019t need to keep this page open.</p>'+
+  '<div class="msg er" id="awm" role="status"></div><div class="acts"><button class="btn" id="awok" type="button">'+esc(o.ok||"SCHEDULE")+'</button><button class="btn g" id="awx" type="button">CANCEL</button></div>');
+ const done=v=>{closeModal();res(v)};
+ $("awx").onclick=()=>done(null);
+ $("mo").querySelector(".x").onclick=()=>done(null);
+ $("awok").onclick=()=>{const v=$("aw").value;if(!v){$("awm").textContent="Choose a date and time.";return}
+  const d=new Date(v);if(isNaN(d)||d.getTime()<Date.now()+60000){$("awm").textContent="Choose a time at least a minute from now.";return}
+  done(d.toISOString())};
+ $("aw").onkeydown=e=>{if(e.key==="Enter")$("awok").click()};
+})}
+function confirmBox(o){return new Promise(res=>{
+ openModal('<h2>'+esc(o.title)+'</h2><p class="sub">'+esc(o.text)+'</p><div class="acts"><button class="btn '+(o.danger?'dg':'')+'" id="cfok" type="button">'+esc(o.ok||"CONFIRM")+'</button><button class="btn g" id="cfx" type="button">CANCEL</button></div>');
+ const done=v=>{closeModal();res(v)};
+ $("cfok").onclick=()=>done(true);$("cfx").onclick=()=>done(false);$("mo").querySelector(".x").onclick=()=>done(false)})}
+
+/* ---------- sign in and start ---------- */
+function showLogin(msg){
+ $("top").innerHTML="";
+ $("app").innerHTML='<div class="gl login"><h1 style="color:var(--gold)">Ui Studio</h1><p class="sub">Sign in with your author account.</p><form id="lf"><label class="l" for="le">Email</label><input id="le" type="email" required autocomplete="email"><label class="l" for="lp">Password</label><input id="lp" type="password" required autocomplete="current-password"><div class="msg er" id="lm" role="status" aria-live="polite">'+esc(msg||"")+'</div><button class="btn" type="submit" style="width:100%">SIGN IN</button></form><p class="sub" style="font-size:16px">Signed in with Google or Facebook on the main site? <a class="lk" href="./">Open the site</a>, check you are signed in, then refresh this page. Not an author yet? <a class="lk" href="apply.html">Apply here</a>.</p></div>'}
+async function start(){
+ if(!sb){$("app").innerHTML='<div class="gl login"><h1>Can\u2019t connect</h1><p class="sub">Please check your connection and refresh.</p></div>';return}
+ if(!S.me){showLogin();return}
+ $("app").innerHTML='<p class="center sub">Loading your studio…</p>';
+ const r=await sb.rpc("admin_me");
+ if(r.error){$("app").innerHTML='<div class="gl login"><h1>Setup needed</h1><p class="sub">We couldn\u2019t check your access ('+esc(fe(r.error))+').</p></div>';return}
+ const m=r.data||{};S.perms={};(m.permissions||[]).forEach(p=>{S.perms[p]=1});S.owner=!!m.owner;
+ S.staff=S.owner||!!(S.perms["books.edit"]||S.perms["books.publish"]||S.perms["chapters.edit"]);
+ S.canPublish=S.owner||!!S.perms["books.publish"];
+ if(m.suspended||!(S.perms["author.write"]||S.staff)){
+  $("top").innerHTML="";
+  $("app").innerHTML='<div class="gl login"><h1>Become an author</h1><p class="sub">Your account doesn\u2019t have author access yet. Apply, and once you are approved this studio opens for you.</p><div class="acts"><a class="btn" href="apply.html">APPLY TO WRITE</a><button class="btn g" data-act="signout">SIGN OUT</button></div></div>';return}
+ S.pen="";
+ const pa=await sb.from("author_applications").select("pen_name,user_id").eq("user_id",S.me.id).eq("status","approved").limit(1);
+ S.pen=((pa.data||[]).filter(x=>x.user_id===S.me.id)[0]||{}).pen_name||"";
+ try{await loadWorks()}catch(e){$("app").innerHTML='<div class="gl login"><p class="sub">'+esc(fe(e))+'</p></div>';return}
+ go("home")}
+
+async function loadWorks(){
+ let q=sb.from("books").select(BCOLS);if(!S.staff)q=q.eq("owner_id",S.me.id);
+ S.works=ck(await q.order("created_at",{ascending:false}))||[];
+ S.parts={};S.works.forEach(b=>{S.parts[b.id]=[]});
+ const ids=S.works.map(b=>b.id);
+ if(ids.length){
+  const ps=ck(await sb.from("book_chapters").select(PCOLS).in("book_id",ids).order("chapter_number",{ascending:true}))||[];
+  ps.forEach(p=>{(S.parts[p.book_id]||(S.parts[p.book_id]=[])).push(p)})}}
+async function refresh(){await loadWorks()}
+
+/* ---------- chrome ---------- */
+function chrome(){
+ $("top").innerHTML='<div class="tb"><a class="logo" href="./" aria-label="Ui Books home">Ui<small>STUDIO</small></a><div class="who">'+esc(S.pen||(S.me&&S.me.email)||"")+(S.owner?' \u00b7 Owner':S.staff?' \u00b7 Staff':' \u00b7 Author')+'</div>'+
+ '<button class="btn g sm" data-act="go" data-view="home">MY WORKS</button><button class="btn g sm" data-act="go" data-view="upcoming">UPCOMING'+(upcomingCount()?' ('+upcomingCount()+')':'')+'</button><a class="btn g sm" href="author.html">STATS</a>'+
+ (S.staff?'<a class="btn g sm" href="admin.html">ADMIN</a>':'')+
+ '<button class="ib" data-act="theme" aria-label="Switch light or dark theme" title="Light / dark">\u25D0</button><button class="btn g sm" data-act="signout">SIGN OUT</button></div>'}
+function upcomingItems(){
+ const out=[];
+ S.works.forEach(b=>{
+  if(b.status==="scheduled")out.push({t:"work",b,at:b.publish_at});
+  (partsOf(b.id)).forEach(p=>{if(p.status==="scheduled")out.push({t:"part",b,p,at:p.publish_at})})});
+ return out.sort((x,y)=>new Date(x.at)-new Date(y.at))}
+const upcomingCount=()=>upcomingItems().length;
+function go(v,id){
+ if(S.dirty&&!confirm("You have unsaved changes. Leave without saving?"))return;
+ S.dirty=false;S.view=v;if(id!==undefined){if(id!==S.id)S.pageCounts={};S.id=id}S.ep=null;render();window.scrollTo(0,0)}
+function render(){
+ chrome();
+ const f={home:viewHome,new:viewNew,work:viewWork,upcoming:viewUpcoming,episode:viewEpisode}[S.view]||viewHome;
+ f()}
+
+/* ---------- home: my works ---------- */
+function partsSummary(b){
+ const k=K.get(b.kind),ps=partsOf(b.id);
+ if(!k.multi)return ps.length&&ps[0]?"A complete story":"Not started";
+ if(!ps.length)return"No "+k.parts.toLowerCase()+" yet";
+ const c=st=>ps.filter(p=>p.status===st).length;
+ const bits=[ps.length+" "+(ps.length===1?k.part:k.parts).toLowerCase()];
+ if(c("published"))bits.push(c("published")+" ready");if(c("scheduled"))bits.push(c("scheduled")+" scheduled");if(c("draft"))bits.push(c("draft")+" draft");
+ return bits.join(" \u00b7 ")}
+function workCard(b){
+ const k=K.get(b.kind),cv=b.cover_url&&/^https:\/\//.test(b.cover_url)?'<img src="'+esc(b.cover_url)+'" alt="">':K.icon(b.kind,22);
+ const waiting=b.status==="draft"&&!b.approved_at&&b.submitted_at;
+ return'<button class="wc" data-act="open" data-id="'+esc(b.id)+'" data-kind="'+esc(b.kind)+'" aria-label="Open '+esc(b.title)+'">'+
+  '<div class="kb" data-kind="'+esc(b.kind)+'"><div class="th">'+cv+'</div><div><div class="kbadge" data-kind="'+esc(b.kind)+'">'+K.icon(b.kind,15)+esc(k.label.toUpperCase())+'</div></div></div>'+
+  '<div class="bd"><h3 dir="auto">'+esc(b.title)+'</h3><div class="meta" dir="auto">'+esc(b.author)+' \u00b7 '+esc(b.genre)+'</div>'+
+  '<div>'+sBadge(b.status,b.status==="scheduled"?b.publish_at:null)+(waiting?' <span class="sb sb-wait">In review</span>':'')+'</div>'+
+  '<div class="meta">'+esc(partsSummary(b))+'</div></div></button>'}
+function viewHome(){
+ const all=S.works,kc=k=>all.filter(b=>b.kind===k).length,sc=s=>all.filter(b=>b.status===s).length;
+ let list=all.filter(b=>(!S.fKind||b.kind===S.fKind)&&(!S.fStatus||b.status===S.fStatus));
+ let h='<div class="gl" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><h1 style="color:var(--gold)">'+(S.pen?'Welcome, '+esc(S.pen):'Your studio')+'</h1><p class="sub" style="margin:0">Choose a format and write it your way: novels, comics, one-shots and short stories.</p></div><button class="btn" data-act="new">+ NEW WORK</button></div>';
+ if(!all.length){
+  h+='<div class="gl"><h2>Start your first work</h2><p class="sub">Each format has its own workflow. Pick one:</p><div class="fgrid">'+K.all().map(k=>fCard(k,false)).join("")+'</div></div>'}
+ else{
+  h+='<div class="fil" role="group" aria-label="Filter by format"><button class="chip'+(!S.fKind?' on':'')+'" data-act="fk" data-v="">ALL<b>'+all.length+'</b></button>'+K.all().map(k=>'<button class="chip'+(S.fKind===k.key?' on':'')+'" data-act="fk" data-v="'+k.key+'">'+esc(k.plural.toUpperCase())+'<b>'+kc(k.key)+'</b></button>').join("")+'</div>'+
+   '<div class="fil" role="group" aria-label="Filter by status"><button class="chip'+(!S.fStatus?' on':'')+'" data-act="fs" data-v="">ANY STATUS</button>'+["draft","scheduled","published","archived"].map(s=>'<button class="chip'+(S.fStatus===s?' on':'')+'" data-act="fs" data-v="'+s+'">'+K.status[s].label.toUpperCase()+'<b>'+sc(s)+'</b></button>').join("")+'</div>'+
+   '<div class="grid">'+list.map(workCard).join("")+'<button class="add" data-act="new"><span style="font-size:34px;line-height:1">+</span>NEW WORK</button></div>'+
+   (list.length?'':'<p class="sub center">Nothing matches these filters.</p>')}
+ $("app").innerHTML=h}
+
+/* ---------- new work ---------- */
+function fCard(k,sel){return'<button class="fc'+(sel?' on':'')+'" data-act="pick" data-kind="'+k.key+'" aria-pressed="'+(sel?"true":"false")+'"><div class="kb" data-kind="'+k.key+'"><span class="kicon" data-kind="'+k.key+'">'+K.icon(k.key,26)+'</span><h3>'+esc(k.label)+'</h3></div><div class="bd">'+esc(k.tagline)+'<br><span style="font-size:15px">'+esc(k.howto)+'</span></div></button>'}
+function viewNew(){
+ const k=S.newKind?K.get(S.newKind):null;
+ let h='<button class="btn g sm" data-act="go" data-view="home" style="margin-bottom:12px">\u2039 MY WORKS</button><div class="gl"><h1 style="color:var(--gold)">Create a new work</h1><p class="sub">What are you making? Each format comes with its own tools.</p></div><div class="fgrid">'+K.all().map(x=>fCard(x,S.newKind===x.key)).join("")+'</div>';
+ if(k){
+  h+='<form class="gl" id="nf" data-kind="'+k.key+'" style="border-color:var(--k-a)"><h2>Details of your '+esc(k.label.toLowerCase())+'</h2>'+
+   '<label class="l" for="nt">Title</label><input id="nt" maxlength="120" dir="auto" required>'+
+   '<div class="row2"><div><label class="l" for="na">Author name</label><input id="na" maxlength="80" dir="auto" value="'+esc(S.pen)+'" required></div><div><label class="l" for="ng">Genre</label><input id="ng" maxlength="40" dir="auto" list="gl1" required placeholder="Fantasy, mystery…"><datalist id="gl1">'+genreList().map(g=>'<option value="'+esc(g)+'">').join("")+'</datalist></div></div>'+
+   '<label class="l" for="nd">Short description (shown to readers)</label><textarea id="nd" maxlength="4000" dir="auto"></textarea>'+
+   '<p class="note">'+(k.multi?'You will add your '+esc(k.parts.toLowerCase())+' next, one at a time. Each can be a draft, scheduled, or published.':'You will write the whole story next, then submit it. You can choose when it goes live.')+' New works are reviewed once before they appear.</p>'+
+   '<div class="msg er" id="nm" role="status"></div><button class="btn k" type="submit">CREATE '+esc(k.label.toUpperCase())+'</button></form>'}
+ $("app").innerHTML=h;if(k)$("nt").focus()}
+function genreList(){const g=new Set(GENRES);S.works.forEach(b=>g.add(b.genre));return[...g]}
+async function createWork(form){
+ const k=K.get(form.dataset.kind),btn=form.querySelector("[type=submit]"),t=$("nt").value.trim(),a=$("na").value.trim(),g=$("ng").value.trim();
+ if(!t||!a||!g){$("nm").textContent="Title, author name and genre are required.";return}
+ const base=slug(t)||("work-"+Math.random().toString(36).slice(2,8));
+ const row=await run(btn,async()=>{
+  let last;
+  for(let i=0;i<4;i++){
+   const id=i?base.slice(0,52)+"-"+Math.random().toString(36).slice(2,6):base;
+   const r=await sb.from("books").insert({id,title:t,author:a,genre:g,description:$("nd").value.trim(),kind:k.key,published:false}).select(BCOLS);
+   if(!r.error&&r.data&&r.data.length)return r.data[0];
+   last=r.error||{message:"Could not create the work."};if(last.code!=="23505")break}
+  throw last});
+ if(!row)return;
+ if(!k.multi){ // a one-shot or short story has one part; it follows the work, so it is created as "published" and the work controls visibility
+  const p=await sb.from("book_chapters").insert({book_id:row.id,chapter_number:1,title:t,content:"",status:"published"}).select(PCOLS);
+  if(p.error){toast(fe(p.error),true)}}
+ await refresh();S.newKind="";S.id=row.id;toast("Created. Let\u2019s write it.");S.view="work";render();window.scrollTo(0,0)}
+
+/* ---------- a work ---------- */
+function pubExplain(b){
+ if(b.status==="archived")return"Archived. Readers can\u2019t see it. Restore it to bring it back as a draft.";
+ if(b.status==="published")return"Live. Readers can read it now.";
+ if(b.status==="scheduled")return"Goes live automatically on "+fmtDay(b.publish_at)+" at "+fmtTime(b.publish_at)+" ("+relWhen(b.publish_at)+"). You don\u2019t need to keep this page open.";
+ if(!b.approved_at&&!S.canPublish)return b.submitted_at?"Submitted and waiting for review"+(b.requested_publish_at?". You asked for it to go live on "+fmtDay(b.requested_publish_at)+" at "+fmtTime(b.requested_publish_at):"")+". You can keep editing while you wait.":"A draft. When it is ready, submit it for review. After the first approval you decide when each part goes live.";
+ return"A draft. Only you can see it. Publish it now or schedule it."}
+function workActions(b){
+ const a=[],pub=S.canPublish,ok=!!b.approved_at||pub;
+ if(b.status==="archived")a.push('<button class="btn g" data-act="w-unarchive">RESTORE AS DRAFT</button>');
+ else if(b.status==="published"){a.push('<a class="btn k" target="_blank" rel="noopener" href="'+esc(publicUrl(b))+'">VIEW PUBLIC PAGE</a>','<button class="btn g" data-act="w-archive">ARCHIVE</button>')}
+ else if(b.status==="scheduled"){
+  a.push('<button class="btn k" data-act="w-schedule">CHANGE TIME</button>','<button class="btn g" data-act="w-unschedule">CANCEL SCHEDULE</button>');
+  if(ok)a.push('<button class="btn g" data-act="w-now">PUBLISH NOW</button>');
+  a.push('<button class="btn g" data-act="w-archive">ARCHIVE</button>')}
+ else{
+  if(!b.approved_at&&!pub){if(!b.submitted_at)a.push('<button class="btn k" data-act="w-submit">SUBMIT FOR REVIEW</button>')}
+  else a.push('<button class="btn k" data-act="w-now">PUBLISH NOW</button>','<button class="btn g" data-act="w-schedule">SCHEDULE\u2026</button>');
+  if(pub&&!b.approved_at)a.push('<button class="btn g" data-act="w-approve">APPROVE\u2026</button>');
+  if(b.approved_at||b.submitted_at)a.push('<button class="btn g" data-act="w-archive">ARCHIVE</button>')}
+ return a.join("")}
+function viewWorkBase(){
+ const b=work(S.id);if(!b){go("home");return}
+ const k=K.get(b.kind),ps=partsOf(b.id);
+ const cu=b.cover_url&&/^https:\/\//.test(b.cover_url)?b.cover_url:"";
+ let h='<button class="btn g sm" data-act="go" data-view="home" style="margin-bottom:12px">\u2039 MY WORKS</button>'+
+ '<section class="kb wh" data-kind="'+esc(b.kind)+'"><div class="top"><span class="kicon" data-kind="'+esc(b.kind)+'" style="background:rgba(0,0,0,.25)">'+K.icon(b.kind,26)+'</span><div style="flex:1;min-width:200px"><div class="tags">'+K.badge(b.kind)+sBadge(b.status,b.status==="scheduled"?b.publish_at:null)+'</div><h1 dir="auto" style="margin-top:6px">'+esc(b.title)+'</h1><div style="opacity:.85" dir="auto">by '+esc(b.author)+' \u00b7 '+esc(b.genre)+'</div></div></div></section>'+
+ '<section class="gl panel pub" data-kind="'+esc(b.kind)+'"><h2>Publishing</h2><p>'+esc(pubExplain(b))+'</p><div class="acts">'+workActions(b)+'</div></section>';
+ // format specific part editor
+ if(k.mode==="images")h+=comicPartsPanel(b,k,ps);
+ else if(k.multi)h+=novelPartsPanel(b,k,ps);
+ else h+=singlePanel(b,k,ps);
+ // details and cover
+ h+='<form class="gl" id="df" data-kind="'+esc(b.kind)+'"><h2>Details</h2><label class="l" for="f-t">Title</label><input id="f-t" maxlength="120" dir="auto" value="'+esc(b.title)+'" required><div class="row2"><div><label class="l" for="f-a">Author name</label><input id="f-a" maxlength="80" dir="auto" value="'+esc(b.author)+'" required></div><div><label class="l" for="f-g">Genre</label><input id="f-g" maxlength="40" dir="auto" list="gl2" value="'+esc(b.genre)+'" required><datalist id="gl2">'+genreList().map(g=>'<option value="'+esc(g)+'">').join("")+'</datalist></div></div><label class="l" for="f-d">Description</label><textarea id="f-d" maxlength="4000" dir="auto">'+esc(b.description)+'</textarea><div class="acts"><button class="btn k" type="submit">SAVE DETAILS</button></div></form>'+
+ '<section class="gl" data-kind="'+esc(b.kind)+'"><h2>Cover</h2><div class="cvrow"><div class="cov">'+(cu?'<img src="'+esc(cu)+'" alt="Cover of '+esc(b.title)+'">':'No cover yet')+'</div><div class="acts" style="margin:0"><label class="btn t" style="cursor:pointer">'+(cu?'REPLACE COVER':'UPLOAD COVER')+'<input type="file" accept="image/jpeg,image/png,image/webp" data-cover="1" hidden></label>'+(cu?'<button class="btn g" data-act="cover-del">REMOVE</button>':'')+'</div></div><p class="hint">A portrait picture works best (about 3:4). Large pictures are shrunk automatically.</p></section>';
+ if(!b.published)h+='<section class="gl"><h2 style="color:var(--em)">Danger zone</h2><p class="sub">Deleting removes this work and everything in it. It cannot be undone.</p><button class="btn dg" data-act="w-del">DELETE THIS WORK</button></section>';
+ $("app").innerHTML=h}
+
+/* --- novels: chapters --- */
+function partActions(b,p,k){
+ const live=b.published,a=[];
+ const lblPub=live?"PUBLISH NOW":"MARK READY";
+ if(p.status==="draft")a.push('<button class="btn g sm" data-act="p-sched" data-id="'+p.id+'">SCHEDULE</button>','<button class="btn k sm" data-act="p-pub" data-id="'+p.id+'">'+lblPub+'</button>');
+ else if(p.status==="scheduled")a.push('<button class="btn g sm" data-act="p-sched" data-id="'+p.id+'">RESCHEDULE</button>','<button class="btn g sm" data-act="p-draft" data-id="'+p.id+'">CANCEL</button>','<button class="btn k sm" data-act="p-pub" data-id="'+p.id+'">'+(live?"NOW":"READY")+'</button>');
+ else if(p.status==="published")a.push('<button class="btn g sm" data-act="p-draft" data-id="'+p.id+'">'+(live?"UNPUBLISH":"BACK TO DRAFT")+'</button>','<button class="btn g sm" data-act="p-arch" data-id="'+p.id+'">ARCHIVE</button>');
+ else a.push('<button class="btn g sm" data-act="p-draft" data-id="'+p.id+'">RESTORE</button>');
+ return a.join("")}
+function partRow(b,p,i,n,k,pageCounts){
+ const sub=p.status==="published"&&!b.published?"Ready for review":null;
+ const pc=k.mode==="images"?'<span class="sub" style="font-size:14px"> \u00b7 '+(pageCounts[p.id]||0)+' pages</span>':'';
+ return'<div class="pr"><span class="n">'+esc(p.chapter_number)+'</span><div class="t"><b dir="auto">'+esc(p.title)+'</b><div>'+(sub?'<span class="sb sb-published"><i>\u2713</i>'+sub+'</span>':sBadge(p.status,p.status==="scheduled"?p.publish_at:null))+pc+'</div></div><div class="a">'+
+  '<button class="btn g sm" data-act="p-edit" data-id="'+p.id+'">'+(k.mode==="images"?"EDIT PAGES":"EDIT")+'</button>'+partActions(b,p,k)+
+  '<button class="ib" data-act="p-up" data-id="'+p.id+'" aria-label="Move up"'+(i===0?" disabled":"")+'>\u2191</button><button class="ib" data-act="p-down" data-id="'+p.id+'" aria-label="Move down"'+(i===n-1?" disabled":"")+'>\u2193</button><button class="ib" data-act="p-del" data-id="'+p.id+'" aria-label="Delete">\u2715</button></div></div>'}
+function novelPartsPanel(b,k,ps){
+ const note=b.published?"":'<p class="note">This '+esc(k.label.toLowerCase())+' isn\u2019t public yet. Mark a '+esc(k.part.toLowerCase())+' <b>ready</b> to include it when the work is approved, or leave it as a draft to keep it back. Once the work is live, each '+esc(k.part.toLowerCase())+' can be published or scheduled on its own.</p>';
+ return'<section class="gl" data-kind="'+esc(b.kind)+'"><h2>'+esc(k.parts)+' ('+ps.length+')</h2>'+note+(ps.length?ps.map((p,i)=>partRow(b,p,i,ps.length,k,{})).join(""):'<p class="sub">No '+esc(k.parts.toLowerCase())+' yet. Write the first one.</p>')+'<div class="acts"><button class="btn k" data-act="p-add">+ ADD '+esc(k.part.toUpperCase())+'</button></div></section>'}
+/* --- comics: episodes --- */
+function comicPartsPanel(b,k,ps){
+ const note=b.published?"":'<p class="note">This comic isn\u2019t public yet. Mark an episode <b>ready</b> to include it when the comic is approved, or leave it as a draft to keep it back. Once the comic is live, each episode can be published or scheduled on its own.</p>';
+ return'<section class="gl" data-kind="'+esc(b.kind)+'"><h2>'+esc(k.parts)+' ('+ps.length+')</h2>'+note+(ps.length?ps.map((p,i)=>partRow(b,p,i,ps.length,k,S.pageCounts||{})).join(""):'<p class="sub">No episodes yet. Create the first one and upload its pages.</p>')+'<div class="acts"><button class="btn k" data-act="p-add">+ NEW EPISODE</button></div></section>'}
+/* --- one-shots and short stories: one editor --- */
+function singlePanel(b,k,ps){
+ const p=ps[0];
+ return'<section class="gl" data-kind="'+esc(b.kind)+'"><h2>Your '+esc(k.label.toLowerCase())+'</h2><p class="sub">Write the whole story here. It is published as a single page'+(b.kind==="oneshot"?' marked as a complete one-shot':'')+'.</p>'+
+  (p?'<textarea id="sx" dir="auto" style="min-height:52vh" maxlength="200000" aria-label="Story text" data-part="'+p.id+'"></textarea><div class="hint" id="sxw">Loading…</div><div class="acts"><button class="btn k" data-act="s-save">SAVE TEXT</button></div>':
+     '<p class="sub">The story page is missing. <button class="lk" data-act="s-make">Create it</button>.</p>')+'</section>'}
+async function loadSingleText(b){
+ const p=partsOf(b.id)[0];if(!p||!$("sx"))return;
+ const r=await sb.from("book_chapters").select("id,content").eq("id",p.id).limit(1);
+ const row=(r.data||[])[0];$("sx").value=row?row.content:"";const w=()=>{$("sxw").textContent=wordCount($("sx").value).toLocaleString()+" words"};w();
+ $("sx").oninput=()=>{S.dirty=true;w()}}
+function viewWork(){viewWorkBase();const b=work(S.id);if(b&&!K.get(b.kind).multi)loadSingleText(b);if(b&&K.get(b.kind).mode==="images")loadPageCounts(b)}
+async function loadPageCounts(b){
+ const ids=partsOf(b.id).map(p=>p.id);if(!ids.length){S.pageCounts={};return}
+ const r=await sb.from("chapter_pages").select("chapter_id").in("chapter_id",ids);
+ const c={};(r.data||[]).forEach(x=>{c[x.chapter_id]=(c[x.chapter_id]||0)+1});
+ const changed=JSON.stringify(c)!==JSON.stringify(S.pageCounts||{});S.pageCounts=c;
+ if(changed&&S.view==="work"&&S.id===b.id)viewWorkBase()}
+
+/* ---------- actions on a work ---------- */
+async function wAction(name){
+ const b=work(S.id);if(!b)return;
+ const btn=document.activeElement&&document.activeElement.tagName==="BUTTON"?document.activeElement:null;
+ if(name==="w-now"){
+  if(!await confirmBox({title:"Publish now?",text:"Readers will be able to see \u201c"+b.title+"\u201d right away.",ok:"PUBLISH NOW"}))return;
+  if(await run(btn,()=>rpcOk("publish_work_now",{p_book:b.id}),"Published."))await afterChange()}
+ else if(name==="w-schedule"){
+  const at=await askWhen({title:"Schedule \u201c"+b.title+"\u201d",text:"Choose when the whole work becomes public.",initial:b.publish_at});if(!at)return;
+  if(await run(btn,()=>rpcOk("schedule_work",{p_book:b.id,p_at:at}),"Scheduled."))await afterChange()}
+ else if(name==="w-unschedule"){
+  if(!await confirmBox({title:"Cancel the schedule?",text:"\u201c"+b.title+"\u201d goes back to being a draft.",ok:"CANCEL SCHEDULE"}))return;
+  if(await run(btn,()=>rpcOk("schedule_work",{p_book:b.id,p_at:null}),"Schedule cancelled."))await afterChange()}
+ else if(name==="w-archive"){
+  if(!await confirmBox({title:"Archive this work?",text:"It will be taken offline. You can restore it later as a draft.",ok:"ARCHIVE"}))return;
+  if(await run(btn,()=>rpcOk("archive_work",{p_book:b.id,p_on:true}),"Archived."))await afterChange()}
+ else if(name==="w-unarchive"){
+  if(await run(btn,()=>rpcOk("archive_work",{p_book:b.id,p_on:false}),"Restored as a draft."))await afterChange()}
+ else if(name==="w-submit"){
+  const at=await submitDialog(b);if(at===false)return;
+  const ok=await run(btn,async()=>{
+   if(at){one(await sb.from("books").update({requested_publish_at:at}).eq("id",b.id).select("id"))}
+   await rpcOk("submit_book",{p_book:b.id})},"Submitted for review.");
+  if(ok)await afterChange()}
+ else if(name==="w-approve"){
+  const d=await approveDialog(b);if(!d)return;
+  if(await run(btn,()=>rpcOk("approve_work",{p_book:b.id,p_at:d.at,p_now:d.now}),d.now||!d.at?"Approved and published.":"Approved and scheduled."))await afterChange()}
+ else if(name==="w-del"){
+  const typed=await typedConfirm(b.title);if(!typed)return;
+  const ok=await run(null,async()=>{const r=await sb.from("books").delete().eq("id",b.id).select("id");one(r);if(b.cover_path)await sb.storage.from("book-covers").remove([b.cover_path])},"Deleted.");
+  if(ok){await refresh();S.id=null;S.view="home";render()}}}
+async function rpcOk(name,args){const r=await sb.rpc(name,args);if(r.error)throw r.error;return true}
+async function afterChange(){await refresh();render();if(S.view==="work"){const b=work(S.id);if(b&&!K.get(b.kind).multi)loadSingleText(b);if(b&&K.get(b.kind).mode==="images")loadPageCounts(b)}}
+function submitDialog(b){return new Promise(res=>{
+ openModal('<h2>Submit for review</h2><p class="sub">We check every new work once before it appears. After that, you decide when each part goes live.</p><label class="l" for="sw">When would you like it to go live after approval? (optional)</label><input id="sw" type="datetime-local" value="" min="'+esc(toLocalInput(new Date(Date.now()+120000)))+'"><p class="hint">Leave empty to go live as soon as it is approved. Your local time'+(tzName()?' ('+esc(tzName())+')':'')+'.</p><div class="acts"><button class="btn k" id="sbok" type="button">SUBMIT</button><button class="btn g" id="sbx" type="button">CANCEL</button></div>');
+ const done=v=>{closeModal();res(v)};
+ $("sbx").onclick=()=>done(false);$("mo").querySelector(".x").onclick=()=>done(false);
+ $("sbok").onclick=()=>{const v=$("sw").value;if(!v)return done(null);const d=new Date(v);done(isNaN(d)||d.getTime()<Date.now()+60000?null:d.toISOString())}})}
+function approveDialog(b){return new Promise(res=>{
+ const init=b.requested_publish_at&&new Date(b.requested_publish_at)>new Date(Date.now()+60000)?toLocalInput(b.requested_publish_at):"";
+ openModal('<h2>Approve \u201c'+esc(b.title)+'\u201d</h2><p class="sub">'+(b.requested_publish_at?'The author asked for it to go live on '+esc(fmtDay(b.requested_publish_at))+' at '+esc(fmtTime(b.requested_publish_at))+'.':'The author did not ask for a date.')+'</p><label class="l" for="apw">Go live at (leave empty to publish immediately)</label><input id="apw" type="datetime-local" value="'+esc(init)+'"><div class="acts"><button class="btn k" id="apok" type="button">APPROVE</button><button class="btn g" id="apx" type="button">CANCEL</button></div>');
+ const done=v=>{closeModal();res(v)};
+ $("apx").onclick=()=>done(null);$("mo").querySelector(".x").onclick=()=>done(null);
+ $("apok").onclick=()=>{const v=$("apw").value;if(!v)return done({at:null,now:true});const d=new Date(v);done(isNaN(d)||d.getTime()<Date.now()+60000?{at:null,now:true}:{at:d.toISOString(),now:false})}})}
+function typedConfirm(title){return new Promise(res=>{
+ openModal('<h2 style="color:var(--em)">Delete \u201c'+esc(title)+'\u201d?</h2><p class="sub">This permanently deletes the work and everything in it. To confirm, type its title.</p><input id="dc" dir="auto" placeholder="Type the title" aria-label="Type the title to confirm" style="margin:10px 0"><div class="acts"><button class="btn dg" id="dgo" type="button" disabled>DELETE FOREVER</button><button class="btn g" id="dgx" type="button">CANCEL</button></div>');
+ const done=v=>{closeModal();res(v)};
+ $("dc").oninput=function(){$("dgo").disabled=this.value.trim().toLowerCase()!==title.trim().toLowerCase()};
+ $("dgo").onclick=()=>done(true);$("dgx").onclick=()=>done(false);$("mo").querySelector(".x").onclick=()=>done(false)})}
+
+/* ---------- save details and cover ---------- */
+async function saveDetails(form){
+ const b=work(S.id),btn=form.querySelector("[type=submit]"),t=$("f-t").value.trim(),a=$("f-a").value.trim(),g=$("f-g").value.trim(),d=$("f-d").value.trim();
+ if(!t||!a||!g){toast("Title, author name and genre are required.",true);return}
+ const p={};if(t!==b.title)p.title=t;if(a!==b.author)p.author=a;if(g!==b.genre)p.genre=g;if(d!==b.description)p.description=d;
+ if(!Object.keys(p).length){toast("Nothing changed.");return}
+ const ok=await run(btn,async()=>{one(await sb.from("books").update(p).eq("id",b.id).select("id"));
+  const k=K.get(b.kind);if(p.title&&!k.multi){const ps=partsOf(b.id)[0];if(ps)await sb.from("book_chapters").update({title:t}).eq("id",ps.id)}},"Saved.");
+ if(ok){await refresh();render()}}
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=()=>{URL.revokeObjectURL(u);rej({message:"That file is not a picture we can read."})};i.src=u})}
+function canvasBlob(c,type,q){return new Promise(r=>c.toBlob(r,type,q))}
+/* shrinks a picture and returns a blob under the size limit; webp where the browser can write it, otherwise jpeg */
+async function shrink(file,maxW,maxH,maxArea,limit){
+ const img=await loadImg(file),w=img.naturalWidth||1,h=img.naturalHeight||1;
+ let k=Math.min(1,maxW/w,maxH/h,Math.sqrt(maxArea/(w*h)));
+ for(let round=0;round<5;round++){
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  for(const q of[.86,.74,.62,.5]){
+   let b=await canvasBlob(c,"image/webp",q),ext="webp";
+   if(!b||b.type!=="image/webp"){b=await canvasBlob(c,"image/jpeg",q);ext="jpg"}
+   if(b&&b.size<=limit)return{blob:b,ext,w:c.width,h:c.height}}
+  k*=.8}
+ throw{message:"That picture is too large. Try a smaller one."}}
+async function uploadCover(file){
+ const b=work(S.id);if(!file)return;if(!/^image\//.test(file.type)){toast("Please choose a picture.",true);return}
+ toast("Uploading cover\u2026");
+ const ok=await run(null,async()=>{
+  const r=await shrink(file,900,1260,1200000,2900000),path=b.id+"/"+Date.now()+"."+r.ext,st=sb.storage.from("book-covers");
+  const up=await st.upload(path,r.blob,{contentType:r.blob.type,cacheControl:"31536000",upsert:false});if(up.error)throw up.error;
+  const url=st.getPublicUrl(path).data.publicUrl;
+  try{one(await sb.from("books").update({cover_url:url,cover_path:path}).eq("id",b.id).select("id"))}catch(e){await st.remove([path]);throw e}
+  if(b.cover_path&&b.cover_path!==path)await st.remove([b.cover_path])},"Cover saved.");
+ if(ok){await refresh();render()}}
+async function removeCover(){
+ const b=work(S.id);if(!await confirmBox({title:"Remove the cover?",text:"The generated artwork will be used instead.",ok:"REMOVE"}))return;
+ const ok=await run(null,async()=>{one(await sb.from("books").update({cover_url:null,cover_path:null}).eq("id",b.id).select("id"));if(b.cover_path)await sb.storage.from("book-covers").remove([b.cover_path])},"Cover removed.");
+ if(ok){await refresh();render()}}
+
+/* ---------- parts: text chapters ---------- */
+async function partAction(act,id){
+ const b=work(S.id),p=partsOf(S.id).find(x=>x.id===id);if(!b)return;
+ if(act==="p-add"){
+  if(K.get(b.kind).mode==="images")return addEpisode();
+  return openPartEditor(null)}
+ if(!p)return;
+ const btn=document.activeElement&&document.activeElement.tagName==="BUTTON"?document.activeElement:null;
+ if(act==="p-edit")return K.get(b.kind).mode==="images"?openEpisode(p.id):openPartEditor(p.id);
+ if(act==="p-sched"){const at=await askWhen({title:"Schedule \u201c"+p.title+"\u201d",text:"Choose when this "+K.get(b.kind).part.toLowerCase()+" is released.",initial:p.publish_at});if(!at)return;
+  if(await run(btn,()=>rpcOk("set_chapter_status",{p_chapter:p.id,p_status:"scheduled",p_at:at}),"Scheduled."))await afterChange();return}
+ if(act==="p-pub"){if(await run(btn,()=>rpcOk("set_chapter_status",{p_chapter:p.id,p_status:"published",p_at:null}),b.published?"Published.":"Marked ready."))await afterChange();return}
+ if(act==="p-draft"){if(await run(btn,()=>rpcOk("set_chapter_status",{p_chapter:p.id,p_status:"draft",p_at:null}),"Back to draft."))await afterChange();return}
+ if(act==="p-arch"){if(!await confirmBox({title:"Archive this "+K.get(b.kind).part.toLowerCase()+"?",text:"It is taken offline. You can restore it later.",ok:"ARCHIVE"}))return;
+  if(await run(btn,()=>rpcOk("set_chapter_status",{p_chapter:p.id,p_status:"archived",p_at:null}),"Archived."))await afterChange();return}
+ if(act==="p-up"||act==="p-down"){
+  const ps=partsOf(S.id),ids=ps.map(x=>x.id),i=ids.indexOf(id),j=i+(act==="p-up"?-1:1);if(j<0||j>=ids.length)return;
+  ids.splice(j,0,ids.splice(i,1)[0]);
+  if(await run(null,()=>rpcOk("admin_reorder_chapters",{p_book:b.id,p_ids:ids})))await afterChange();return}
+ if(act==="p-del"){
+  if(!await confirmBox({title:"Delete this "+K.get(b.kind).part.toLowerCase()+"?",text:"\u201c"+p.title+"\u201d will be removed for good.",ok:"DELETE",danger:true}))return;
+  const ok=await run(null,async()=>{
+   if(K.get(b.kind).mode==="images"){const pg=ck(await sb.from("chapter_pages").select("image_path").eq("chapter_id",p.id))||[];if(pg.length)await sb.storage.from("comic-pages").remove(pg.map(x=>x.image_path))}
+   one(await sb.from("book_chapters").delete().eq("id",p.id).select("id"))},"Deleted.");
+  if(ok)await afterChange()}}
+async function openPartEditor(id){
+ const b=work(S.id),k=K.get(b.kind);let row={title:k.part+" "+(partsOf(b.id).reduce((m,x)=>Math.max(m,x.chapter_number),0)+1),content:"",status:"draft"};
+ if(id){const r=await sb.from("book_chapters").select("id,title,content,status").eq("id",id).limit(1);if(r.error||!(r.data||[])[0]){toast("Couldn\u2019t open it.",true);return}row=r.data[0]}
+ const live=b.published;
+ openModal('<h2>'+(id?"Edit":"New")+' '+esc(k.part.toLowerCase())+'</h2><form id="pf" data-id="'+esc(id||"")+'"><label class="l" for="ct">Title</label><input id="ct" maxlength="120" dir="auto" value="'+esc(row.title)+'" required><label class="l" for="cc">Text (leave a blank line between paragraphs)</label><textarea id="cc" dir="auto" style="min-height:46vh" maxlength="200000">'+esc(row.content)+'</textarea><div class="hint" id="cw"></div><div class="acts"><button class="btn k" type="submit" data-then="">SAVE</button><button class="btn g" type="submit" data-then="sched">SAVE & SCHEDULE\u2026</button><button class="btn g" type="submit" data-then="pub">SAVE & '+(live?"PUBLISH NOW":"MARK READY")+'</button><button class="btn g" type="button" data-act="mclose">CLOSE</button></div></form>',true);
+ const cc=$("cc"),w=()=>{$("cw").textContent=wordCount(cc.value).toLocaleString()+" words"};w();
+ cc.oninput=()=>{S.modalDirty=true;w()};$("ct").oninput=()=>{S.modalDirty=true};
+ $("ct").focus()}
+async function savePart(form,then){
+ const b=work(S.id),id=form.dataset.id,t=$("ct").value.trim(),c=$("cc").value;
+ if(!t){toast("Give it a title.",true);return}
+ const saved=await run(null,async()=>{
+  if(id){one(await sb.from("book_chapters").update({title:t,content:c}).eq("id",id).select("id"));return id}
+  const n=partsOf(b.id).reduce((m,x)=>Math.max(m,x.chapter_number),0)+1;
+  return one(await sb.from("book_chapters").insert({book_id:b.id,chapter_number:n,title:t,content:c,status:"draft"}).select("id")).id});
+ if(!saved)return;
+ S.modalDirty=false;form.dataset.id=saved;
+ if(then==="sched"){const at=await askWhen({title:"Schedule \u201c"+t+"\u201d",text:"Choose when this "+K.get(b.kind).part.toLowerCase()+" is released."});
+  if(!at){closeModal();await afterChange();toast("Saved as a draft.");return}
+  if(!await run(null,()=>rpcOk("set_chapter_status",{p_chapter:saved,p_status:"scheduled",p_at:at}),"Saved and scheduled.")){await afterChange();return}}
+ else if(then==="pub"){if(!await run(null,()=>rpcOk("set_chapter_status",{p_chapter:saved,p_status:"published",p_at:null}),b.published?"Saved and published.":"Saved and marked ready.")){await afterChange();return}}
+ else toast("Saved.");
+ if(then){closeModal()}
+ await afterChange()}
+async function saveSingle(btn){
+ const b=work(S.id),p=partsOf(b.id)[0];if(!p)return;
+ const ok=await run(btn,async()=>{one(await sb.from("book_chapters").update({content:$("sx").value}).eq("id",p.id).select("id"))},"Saved.");
+ if(ok)S.dirty=false}
+async function makeSingle(){
+ const b=work(S.id);
+ const ok=await run(null,async()=>{one(await sb.from("book_chapters").insert({book_id:b.id,chapter_number:1,title:b.title,content:"",status:"published"}).select("id"))},"Created.");
+ if(ok)await afterChange()}
+
+/* ---------- comics: episodes and pages ---------- */
+async function addEpisode(){
+ const b=work(S.id),n=partsOf(b.id).reduce((m,x)=>Math.max(m,x.chapter_number),0)+1;
+ const row=await run(null,async()=>one(await sb.from("book_chapters").insert({book_id:b.id,chapter_number:n,title:"Episode "+n,content:"",status:"draft"}).select(PCOLS)));
+ if(row){await refresh();openEpisode(row.id)}}
+async function openEpisode(id){S.view="episode";S.ep=id;S.dirty=false;render();window.scrollTo(0,0)}
+async function loadPages(chId){
+ const r=await sb.from("chapter_pages").select("id,page_number,image_path,width,height,alt").eq("chapter_id",chId).order("page_number",{ascending:true});
+ S.pages[chId]=r.data||[];return S.pages[chId]}
+const pageUrl=path=>sb.storage.from("comic-pages").getPublicUrl(path).data.publicUrl;
+function viewEpisode(){
+ const b=work(S.id),p=b&&partsOf(b.id).find(x=>x.id===S.ep);if(!b||!p){S.view="work";render();return}
+ const k=K.get(b.kind);
+ $("app").innerHTML='<button class="btn g sm" data-act="back-work" style="margin-bottom:12px">\u2039 BACK TO '+esc(b.title.toUpperCase())+'</button>'+
+ '<section class="kb wh" data-kind="'+esc(b.kind)+'"><div class="top"><span class="kicon" data-kind="comic" style="background:rgba(0,0,0,.25)">'+K.icon("comic",26)+'</span><div style="flex:1;min-width:200px"><div class="tags">'+K.badge("comic")+sBadge(p.status,p.status==="scheduled"?p.publish_at:null)+'</div><h1 dir="auto" style="margin-top:6px">'+esc(p.title)+'</h1><div style="opacity:.85">Episode '+esc(p.chapter_number)+' of \u201c'+esc(b.title)+'\u201d</div></div></div></section>'+
+ '<section class="gl panel pub" data-kind="comic"><h2>Release</h2><p>'+(p.status==="scheduled"?'Releases automatically on '+esc(fmtDay(p.publish_at))+' at '+esc(fmtTime(p.publish_at))+' ('+esc(relWhen(p.publish_at))+').':p.status==="published"?(b.published?'Live. Readers can read this episode.':'Marked ready. It goes live when the comic is approved and published.'):p.status==="archived"?'Archived. Restore it to use it again.':'A draft. Only you can see it.')+'</p><div class="acts">'+partActions(b,p,k)+'</div></section>'+
+ '<form class="gl" id="ef" data-kind="comic"><h2>Episode title</h2><input id="et" maxlength="120" dir="auto" value="'+esc(p.title)+'" required aria-label="Episode title"><div class="acts"><button class="btn k" type="submit">SAVE TITLE</button></div></form>'+
+ '<section class="gl" data-kind="comic"><h2>Pages <span class="sub" id="pgc"></span></h2><div class="drop"><div style="font-size:30px">'+K.icon("comic",34)+'</div><div>Drag pages here, or choose files. They are shown in this order (you can rearrange them below).</div><label class="btn k" style="cursor:pointer">CHOOSE PAGES<input type="file" id="pgin" accept="image/jpeg,image/png,image/webp" multiple hidden></label><div class="hint" id="pgst">Large images are resized automatically. Up to 200 pages per episode.</div></div><div class="pg" id="pgs"><p class="sub">Loading pages…</p></div></section>';
+ paintPages(p.id)}
+async function paintPages(chId){
+ const pages=await loadPages(chId);if(!$("pgs")||S.ep!==chId)return;
+ $("pgc").textContent="("+pages.length+")";
+ $("pgs").innerHTML=pages.length?pages.map((pg,i)=>'<div class="pc" data-kind="comic"><div class="im"><img src="'+esc(pageUrl(pg.image_path))+'" alt="'+esc(pg.alt||("Page "+(i+1)))+'" loading="lazy"><span class="no">'+(i+1)+'</span></div><div class="ct"><button class="ib" data-act="pg-left" data-id="'+pg.id+'" aria-label="Move earlier"'+(i===0?" disabled":"")+'>\u2190</button><button class="ib" data-act="pg-right" data-id="'+pg.id+'" aria-label="Move later"'+(i===pages.length-1?" disabled":"")+'>\u2192</button><button class="ib" data-act="pg-del" data-id="'+pg.id+'" aria-label="Delete page">\u2715</button></div><div class="ct"><input data-alt="'+pg.id+'" maxlength="300" value="'+esc(pg.alt)+'" placeholder="Describe this page (optional)" aria-label="Description of page '+(i+1)+'"></div></div>').join(""):'<p class="sub">No pages yet.</p>'}
+async function uploadPages(files){
+ const b=work(S.id),chId=S.ep;if(!files||!files.length)return;
+ const list=[...files].filter(f=>/^image\//.test(f.type)).sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true,sensitivity:"base"}));
+ if(!list.length){toast("Please choose pictures.",true);return}
+ let pages=S.pages[chId]||await loadPages(chId);
+ if(pages.length+list.length>200){toast("An episode can have at most 200 pages. You have room for "+(200-pages.length)+" more.",true);return}
+ const st=$("pgst");let done=0,failed=0;
+ for(const f of list){
+  st.textContent="Uploading page "+(done+failed+1)+" of "+list.length+"\u2026";
+  try{
+   const r=await shrink(f,1600,12000,16000000,2900000);
+   const path=b.id+"/"+chId+"/"+uuid()+"."+r.ext,bucket=sb.storage.from("comic-pages");
+   const up=await bucket.upload(path,r.blob,{contentType:r.blob.type,cacheControl:"31536000",upsert:false});if(up.error)throw up.error;
+   const next=(pages.reduce((m,x)=>Math.max(m,x.page_number),0))+1;
+   const ins=await sb.from("chapter_pages").insert({chapter_id:chId,page_number:next,image_path:path,width:r.w,height:r.h,alt:""}).select("id,page_number,image_path,width,height,alt");
+   if(ins.error){await bucket.remove([path]);throw ins.error}
+   pages=pages.concat(ins.data);S.pages[chId]=pages;done++}
+  catch(e){failed++;toast(f.name+": "+fe(e),true)}}
+ st.textContent=done+" page"+(done===1?"":"s")+" added"+(failed?", "+failed+" failed":"")+".";
+ await paintPages(chId)}
+function uuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();const h=()=>Math.floor(Math.random()*65536).toString(16).padStart(4,"0");return h()+h()+"-"+h()+"-4"+h().slice(1)+"-a"+h().slice(1)+"-"+h()+h()+h()}
+async function movePage(id,dir){
+ const chId=S.ep,pages=S.pages[chId]||[],ids=pages.map(x=>x.id),i=ids.indexOf(id),j=i+dir;if(j<0||j>=ids.length)return;
+ ids.splice(j,0,ids.splice(i,1)[0]);
+ if(await run(null,()=>rpcOk("reorder_pages",{p_chapter:chId,p_ids:ids})))await paintPages(chId)}
+async function deletePage(id){
+ const chId=S.ep,pg=(S.pages[chId]||[]).find(x=>x.id===id);if(!pg)return;
+ if(!await confirmBox({title:"Delete this page?",text:"It is removed from the episode for good.",ok:"DELETE",danger:true}))return;
+ const ok=await run(null,async()=>{one(await sb.from("chapter_pages").delete().eq("id",id).select("id"));await sb.storage.from("comic-pages").remove([pg.image_path])},"Page deleted.");
+ if(ok)await paintPages(chId)}
+async function saveEpisodeTitle(form){
+ const b=work(S.id),p=partsOf(b.id).find(x=>x.id===S.ep),t=$("et").value.trim();if(!t){toast("Give the episode a title.",true);return}
+ if(t===p.title){toast("Nothing changed.");return}
+ const ok=await run(form.querySelector("[type=submit]"),async()=>{one(await sb.from("book_chapters").update({title:t}).eq("id",p.id).select("id"))},"Saved.");
+ if(ok){await refresh();S.dirty=false;render()}}
+
+/* ---------- upcoming ---------- */
+function viewUpcoming(){
+ const items=upcomingItems();
+ let h='<div class="gl"><h1 style="color:var(--gold)">Upcoming releases</h1><p class="sub" style="margin:0">Everything you have scheduled. These go live automatically at the time shown \u2013 you don\u2019t need to keep this page open.</p></div>';
+ if(!items.length)h+='<div class="gl center"><p class="sub">Nothing is scheduled. Open a work and choose <b>Schedule</b> to plan a release.</p><button class="btn" data-act="go" data-view="home">MY WORKS</button></div>';
+ else{
+  let day="";
+  items.forEach(it=>{
+   const d=fmtDay(it.at);if(d!==day){h+='<div class="day">'+esc(d.toUpperCase())+'</div>';day=d}
+   const k=K.get(it.b.kind),late=new Date(it.at)<new Date(Date.now()-180000);
+   h+='<div class="up" data-kind="'+esc(it.b.kind)+'"><span class="tm">'+esc(fmtTime(it.at))+'</span><div class="tt"><b dir="auto">'+esc(it.b.title)+(it.t==="part"?' \u2013 '+esc(it.p.title):'')+'</b><div>'+K.badge(it.b.kind)+' <span class="sub" style="font-size:15px">'+(it.t==="work"?'Whole '+esc(k.label.toLowerCase()):esc(k.part)+' '+esc(it.p.chapter_number))+' \u00b7 '+(late?'waiting for the publisher (should publish within a minute)':esc(relWhen(it.at)))+'</span></div></div>'+
+    '<div class="acts" style="margin:0"><button class="btn g sm" data-act="u-time" data-t="'+it.t+'" data-id="'+esc(it.t==="work"?it.b.id:it.p.id)+'">CHANGE TIME</button><button class="btn g sm" data-act="u-cancel" data-t="'+it.t+'" data-id="'+esc(it.t==="work"?it.b.id:it.p.id)+'">CANCEL</button><button class="btn g sm" data-act="u-open" data-id="'+esc(it.b.id)+'">OPEN</button></div></div>'})}
+ $("app").innerHTML=h}
+async function upcomingAction(act,t,id){
+ const btn=document.activeElement&&document.activeElement.tagName==="BUTTON"?document.activeElement:null;
+ if(act==="u-open"){S.view="work";S.id=id;render();window.scrollTo(0,0);return}
+ const b=t==="work"?work(id):S.works.find(w=>partsOf(w.id).some(p=>p.id===id));if(!b)return;
+ const p=t==="part"?partsOf(b.id).find(x=>x.id===id):null;
+ if(act==="u-time"){
+  const at=await askWhen({title:"Change the time",text:t==="work"?"“"+b.title+"”":"“"+b.title+" – "+p.title+"”",initial:t==="work"?b.publish_at:p.publish_at,ok:"SAVE TIME"});if(!at)return;
+  const ok=await run(btn,()=>t==="work"?rpcOk("schedule_work",{p_book:id,p_at:at}):rpcOk("set_chapter_status",{p_chapter:id,p_status:"scheduled",p_at:at}),"Rescheduled.");
+  if(ok){await refresh();render()}}
+ else if(act==="u-cancel"){
+  if(!await confirmBox({title:"Cancel this release?",text:"It goes back to being a draft.",ok:"CANCEL RELEASE"}))return;
+  const ok=await run(btn,()=>t==="work"?rpcOk("schedule_work",{p_book:id,p_at:null}):rpcOk("set_chapter_status",{p_chapter:id,p_status:"draft",p_at:null}),"Release cancelled.");
+  if(ok){await refresh();render()}}}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+ const x=e.target.closest&&e.target.closest("[data-act]");if(!x)return;
+ const a=x.dataset.act;
+ if(a==="mclose"){if(S.modalDirty&&!confirm("Close without saving your changes?"))return;closeModal();return}
+ if(a==="go"){go(x.dataset.view);return}
+ if(a==="signout"){sb.auth.signOut().then(()=>{S.me=null;S.works=[];showLogin()});return}
+ if(a==="theme"){const l=document.documentElement.getAttribute("data-theme")!=="light";if(l)document.documentElement.setAttribute("data-theme","light");else document.documentElement.removeAttribute("data-theme");try{localStorage.setItem("ui-theme",l?"light":"dark")}catch(er){}return}
+ if(a==="new"){S.newKind="";S.view="new";render();window.scrollTo(0,0);return}
+ if(a==="pick"){S.newKind=x.dataset.kind;if(S.view!=="new")S.view="new";render();$("nf")&&$("nf").scrollIntoView({behavior:"smooth",block:"center"});return}
+ if(a==="open"){go("work",x.dataset.id);return}
+ if(a==="fk"){S.fKind=x.dataset.v;viewHome();return}
+ if(a==="fs"){S.fStatus=x.dataset.v;viewHome();return}
+ if(a==="back-work"){go("work");return}
+ if(a.startsWith("w-")){wAction(a);return}
+ if(a==="cover-del"){removeCover();return}
+ if(a.startsWith("p-")){partAction(a,x.dataset.id);return}
+ if(a==="s-save"){saveSingle(x);return}
+ if(a==="s-make"){makeSingle();return}
+ if(a==="pg-left"){movePage(x.dataset.id,-1);return}
+ if(a==="pg-right"){movePage(x.dataset.id,1);return}
+ if(a==="pg-del"){deletePage(x.dataset.id);return}
+ if(a.startsWith("u-")){upcomingAction(a,x.dataset.t,x.dataset.id)}});
+document.addEventListener("submit",e=>{const f=e.target;
+ if(f.id==="lf"){e.preventDefault();const b=f.querySelector("[type=submit]");b.disabled=true;
+  sb.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value}).then(r=>{b.disabled=false;if(r.error)$("lm").textContent=/invalid/i.test(r.error.message||"")?"Wrong email or password.":fe(r.error)}).catch(()=>{b.disabled=false;$("lm").textContent="Network problem. Please try again."})}
+ else if(f.id==="nf"){e.preventDefault();createWork(f)}
+ else if(f.id==="df"){e.preventDefault();saveDetails(f)}
+ else if(f.id==="pf"){e.preventDefault();const s=e.submitter;savePart(f,s&&s.dataset.then||"")}
+ else if(f.id==="ef"){e.preventDefault();saveEpisodeTitle(f)}});
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset&&t.dataset.cover){const f=t.files&&t.files[0];t.value="";uploadCover(f)}
+ else if(t.id==="pgin"){const fs=t.files;uploadPages(fs).then(()=>{t.value=""})}
+ else if(t.dataset&&t.dataset.alt){const id=t.dataset.alt;sb.from("chapter_pages").update({alt:t.value.trim()}).eq("id",id).select("id").then(r=>{if(r.error)toast(fe(r.error),true);else{const pg=(S.pages[S.ep]||[]).find(x=>x.id===id);if(pg)pg.alt=t.value.trim();toast("Saved.")}})}});
+["dragenter","dragover"].forEach(ev=>document.addEventListener(ev,e=>{if(S.view==="episode"&&e.target.closest&&e.target.closest(".drop")){e.preventDefault()}}));
+document.addEventListener("drop",e=>{if(S.view==="episode"&&e.target.closest&&e.target.closest(".drop")){e.preventDefault();uploadPages(e.dataTransfer.files)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("mo").hidden&&!S.modalDirty)closeModal()});
+window.addEventListener("beforeunload",e=>{if(S.dirty||S.modalDirty){e.preventDefault();e.returnValue=""}});
+
+/* ---------- boot ---------- */
+(async()=>{
+ if(!sb){start();return}
+ try{const r=await sb.auth.getSession();S.me=r.data&&r.data.session?r.data.session.user:null}catch(e){S.me=null}
+ sb.auth.onAuthStateChange((ev,s)=>{const u=s?s.user:null;if((u&&u.id)!==(S.me&&S.me.id)){S.me=u;setTimeout(start,0)}});
+ start()})();
+})();
+</script>
+</body>
+</html>
