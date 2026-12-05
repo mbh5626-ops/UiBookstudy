@@ -177,11 +177,14 @@ const crumbLd = (items) => ({ "@context": "https://schema.org", "@type": "Breadc
 
 /* ---------- build ---------- */
 const startedAt = Date.now();
-const books = (await rest("books", "select=id,title,author,genre,description,cover_url,art,sort_order,created_at,updated_at&published=eq.true&order=sort_order.asc,created_at.asc"))
-  .filter((b) => /^[a-z0-9-]{3,60}$/.test(b.id));
+const BOOK_Q = "select=id,title,author,genre,description,cover_url,art,sort_order,created_at,updated_at{KIND}&published=eq.true&order=sort_order.asc,created_at.asc";
+let booksRaw;
+try { booksRaw = await rest("books", BOOK_Q.replace("{KIND}", ",kind")); } catch (e) { booksRaw = await rest("books", BOOK_Q.replace("{KIND}", "")); }
+const books = booksRaw.filter((b) => /^[a-z0-9-]{3,60}$/.test(b.id));
+const nonNovel = new Set(books.filter((b) => b.kind && b.kind !== "novel").map((b) => b.id));
 const chapRows = await rest("book_chapters", "select=id,book_id,chapter_number,title,content,updated_at&order=book_id.asc,chapter_number.asc");
 const chaps = {};
-for (const c of chapRows) (chaps[c.book_id] = chaps[c.book_id] || []).push(c);
+for (const c of chapRows) if (!nonNovel.has(c.book_id)) (chaps[c.book_id] = chaps[c.book_id] || []).push(c);
 console.log(`Fetched ${books.length} published books and ${chapRows.length} chapters.`);
 
 fs.rmSync(OUT, { recursive: true, force: true });

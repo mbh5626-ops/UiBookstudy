@@ -128,8 +128,10 @@ function init() {
   w.setAttribute("translate", "no"); w.className += " notranslate"; btn.setAttribute("translate", "no"); btn.className += " notranslate";
   if (lang !== "en") guard();
   setLang(lang, false); syncBtn(); cookie(lang); loadTranslator();
+  if (!window.__uiNoExtras) {
   try { var xj = D.createElement("script"); xj.src = new URL("ui-extras.js", SRC).href; xj.defer = true; D.body.appendChild(xj); } catch (e) {}
   try { var nj = D.createElement("script"); nj.src = new URL("ui-npc.js", SRC).href; nj.defer = true; D.body.appendChild(nj); } catch (e) {}
+  }
   window.addEventListener("storage", function (e) { if (e.key === "ui-theme") setTheme(e.newValue === "light" ? "light" : "dark"); if (e.key === "ui-lang" && N[e.newValue] && e.newValue !== lang) { cookie(e.newValue); location.reload(); } });
 }
 if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", init); else init();

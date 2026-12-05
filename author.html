@@ -85,7 +85,7 @@ function render(d){
  books.forEach(function(b){ch+=num(b.chapters);rv+=num(b.reviews);cm+=num(b.comments);sv+=num(b.saves);bk+=num(b.bookmarks);rd+=num(b.readers);rc+=num(b.ratings_count);rs+=num(b.average)*num(b.ratings_count)});
  var avg=rc?(rs/rc).toFixed(1):"–";
  function st(n,l){return'<div class="st"><b>'+esc(n)+'</b><span>'+esc(l)+'</span></div>'}
- var h='<div class="top"><div><h1>Author dashboard</h1><p class="sub" style="margin:0" dir="auto">'+(d.scope==='all'?'Site owner view: every book on Ui Books':d.pen_name?'Writing as <b>'+esc(d.pen_name)+'</b>':'Your books and readers')+'</p></div><div><a class="btn" href="admin.html">EDIT MY BOOKS</a> <button class="btn g" id="so" type="button">SIGN OUT</button></div></div>'+
+ var h='<div class="top"><div><h1>Author dashboard</h1><p class="sub" style="margin:0" dir="auto">'+(d.scope==='all'?'Site owner view: every book on Ui Books':d.pen_name?'Writing as <b>'+esc(d.pen_name)+'</b>':'Your books and readers')+'</p></div><div><a class="btn" href="studio.html">OPEN THE STUDIO</a> <a class="btn g" href="admin.html">EDIT MY BOOKS</a> <button class="btn g" id="so" type="button">SIGN OUT</button></div></div>'+
  '<div class="stats">'+st(fmt(vw.total),"Page views")+st("+"+fmt(vw.last7),"Views this week")+st("+"+fmt(vw.last30),"Views in 30 days")+st(fmt(f.total),"Followers")+st("+"+fmt(f.last7),"New this week")+st("+"+fmt(f.last30),"New in 30 days")+st(fmt(pub)+" / "+fmt(books.length),"Published books")+st(fmt(ch),"Chapters")+st(avg,"Average rating")+st(fmt(rv),"Reviews")+st(fmt(cm),"Comments")+st(fmt(sv),"Saved by readers")+st(fmt(bk),"Bookmarks")+'</div>';
  panel.innerHTML=h;
  var g=document.createElement("section");g.className="gl";
