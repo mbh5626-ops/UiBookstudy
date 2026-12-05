@@ -10,6 +10,8 @@
 <script>try{if(localStorage.getItem("ui-theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script>window.__uiNoExtras=1</script>
+<script src="ui-shared.js"></script>
 <script src="ui-kinds.js"></script>
 <style>
 :root{color-scheme:dark;--ink:#f4ead2;--mu:#a9a1c8;--ln:rgba(190,160,255,.2);--gold:#e0b45a;--em:#d9546e;--teal:#3fc6b8;--gl:rgba(20,12,44,.82);--bg:#04020d;--ok:#5fd3a0;--warn:#f2b45f}
@@ -30,6 +32,8 @@ h1,h2,h3{font-family:Cinzel,serif;font-weight:500}h1{font-size:clamp(24px,5vw,34
 :root[data-theme=light] .btn{color:#fff8e8}
 .btn.t{background:linear-gradient(135deg,var(--teal),#1f7f9a);color:#04201e}
 .btn.g{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--ln)}
+:root[data-theme=light] .btn.g{color:var(--ink);background:rgba(48,35,63,.06)}
+@media(max-width:1180px){.tb{padding-right:104px}}
 .btn.dg{background:linear-gradient(135deg,#d9546e,#9a2142);color:#fff}
 .btn.k{background:var(--k-a);color:#160a02}
 .btn.sm{padding:8px 12px;font-size:11px}.btn:disabled{opacity:.5;cursor:default}
@@ -219,7 +223,7 @@ function chrome(){
  $("top").innerHTML='<div class="tb"><a class="logo" href="./" aria-label="Ui Books home">Ui<small>STUDIO</small></a><div class="who">'+esc(S.pen||(S.me&&S.me.email)||"")+(S.owner?' \u00b7 Owner':S.staff?' \u00b7 Staff':' \u00b7 Author')+'</div>'+
  '<button class="btn g sm" data-act="go" data-view="home">MY WORKS</button><button class="btn g sm" data-act="go" data-view="upcoming">UPCOMING'+(upcomingCount()?' ('+upcomingCount()+')':'')+'</button><a class="btn g sm" href="author.html">STATS</a>'+
  (S.staff?'<a class="btn g sm" href="admin.html">ADMIN</a>':'')+
- '<button class="ib" data-act="theme" aria-label="Switch light or dark theme" title="Light / dark">\u25D0</button><button class="btn g sm" data-act="signout">SIGN OUT</button></div>'}
+ '<button class="btn g sm" data-act="signout">SIGN OUT</button></div>'}
 function upcomingItems(){
  const out=[];
  S.works.forEach(b=>{
