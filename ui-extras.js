@@ -33,6 +33,18 @@ var CSS = ".ui-ib{position:relative;flex:none;width:38px;height:38px;border-radi
 + ".ui-sand{animation:uiSand 1.2s linear infinite}@keyframes uiSand{to{stroke-dashoffset:-5}}"
 + "html[dir=rtl] .ui-rt{left:auto;right:16px}html[dir=rtl] .ui-rt.idx{right:118px}"
 + "@media(max-width:860px){.ui-ib.ui-rb{position:fixed!important;top:auto!important;bottom:calc(90px + env(safe-area-inset-bottom));z-index:58;right:auto!important;left:104px;background:rgba(12,7,32,.85)}[dir=rtl] .ui-ib.ui-rb{left:auto;right:104px!important}.ui-rt,.ui-rt.idx{bottom:calc(142px + env(safe-area-inset-bottom));left:12px}html[dir=rtl] .ui-rt,html[dir=rtl] .ui-rt.idx{left:auto;right:12px}}"
++ ":root{--ui-tb:16px}@media(max-width:860px){:root{--ui-tb:calc(84px + env(safe-area-inset-bottom))}}"
++ "#ui-tray{position:fixed;right:12px;bottom:var(--ui-tb);z-index:58;display:flex;align-items:center;gap:8px;direction:ltr}"
++ ".ui-tr{display:flex;align-items:center;gap:8px;max-width:0;opacity:0;overflow:hidden;visibility:hidden;padding:6px 2px;transition:max-width .55s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s .55s}#ui-tray.open .ui-tr{max-width:420px;opacity:1;visibility:visible;transition:max-width .55s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s}"
++ ".ui-tr>*{flex:none;transform:translateX(26px) scale(.55);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}#ui-tray.open .ui-tr>*{transform:none}#ui-tray.open .ui-tr>:nth-last-child(1){transition-delay:.05s}#ui-tray.open .ui-tr>:nth-last-child(2){transition-delay:.12s}#ui-tray.open .ui-tr>:nth-last-child(3){transition-delay:.19s}#ui-tray.open .ui-tr>:nth-last-child(4){transition-delay:.26s}"
++ "#ui-tray .ui-ib{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;background:var(--gl,rgba(12,7,32,.85))}"
++ ".ui-fab{width:54px;height:54px;flex:none;border-radius:50%;border:1.5px solid var(--gold,#e0b45a);background:radial-gradient(circle at 35% 30%,#3a2370,#150a35);color:#f4ead2;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 4px rgba(224,180,90,.12);cursor:pointer;display:grid;place-items:center;padding:0;-webkit-tap-highlight-color:transparent}:root[data-theme=light] .ui-fab{background:radial-gradient(circle at 35% 30%,#fff3d2,#ecd5a0);color:#30233f}.ui-fab svg{width:30px;height:30px;overflow:visible}"
++ ".sc-p{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.04);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}.sc-b{transform:translateY(-15px);transition:transform .5s cubic-bezier(.3,1.3,.5,1)}#ui-tray.open .sc-p{transform:none}#ui-tray.open .sc-b{transform:none}"
++ ".ui-tabs{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;padding:2px 6px 0;margin:4px 0 8px;border-bottom:1px solid var(--ln,rgba(190,160,255,.22))}.ui-tabs::-webkit-scrollbar{display:none}.ui-tabs[hidden]{display:none}.ui-tabs a{flex:none;font:700 21px 'Crimson Pro',Georgia,serif;color:var(--mu,#a9a1c8);text-decoration:none;padding:8px 2px 9px;border-bottom:3px solid transparent;margin-bottom:-1px}.ui-tabs a:hover{color:var(--ink,#f4ead2)}.ui-tabs a.on{color:var(--ink,#f4ead2);border-bottom-color:var(--k-a,#e0b45a)}"
++ "nav a[data-r=reader],nav a[data-r=authors],nav a[data-r=series],nav a[data-r=study]{display:none!important}"
++ "nav a.ui-studio{width:54px!important;height:54px!important;border-radius:50%;background:linear-gradient(135deg,#f0c25a,#d9546e)!important;color:#1d0a10!important;box-shadow:0 6px 18px rgba(217,84,110,.5),inset 0 0 0 2px rgba(255,255,255,.25);display:grid;place-items:center}nav a.ui-studio svg{width:28px;height:28px}nav a.ui-studio:hover{filter:brightness(1.1);background:linear-gradient(135deg,#f0c25a,#d9546e)!important}@media(max-width:860px){nav a.ui-studio{margin-top:-14px}}"
++ "[data-ui-by]{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}[data-ui-by]:hover{color:var(--gold,#e0b45a)}"
++ "[dir=rtl] #ui-tray{right:auto;left:12px;flex-direction:row-reverse}[dir=rtl] .ui-tr{flex-direction:row-reverse}"
 + "html[dir=rtl] .sk{left:auto;right:-999px}html[dir=rtl] .sk:focus{left:auto;right:8px}html[dir=rtl],html[dir=rtl] body{overflow-x:hidden}[dir=rtl] .ui-ib b{right:auto;left:-5px}@media(prefers-reduced-motion:reduce){.ui-ib *{animation:none!important}}";
 var st = D.createElement("style"); st.textContent = CSS; D.head.appendChild(st);
 /* ---------- toast + popover ---------- */
@@ -84,6 +96,51 @@ function rtTick() {
   rtBox.querySelector(".tv").textContent = rtFmt(rtLoad()[k] || 0); rtBox.querySelector(".ts2").textContent = "on this tale \u00b7 " + rtFmt(rtSess) + " this visit";
 }
 D.addEventListener("visibilitychange", function () { if (D.hidden) rtFlush(); }); addEventListener("pagehide", rtFlush);
+/* ---------- the tray: one rolling button that holds Brother Lumen, the reading timer, the lantern streak and the cozy sounds ---------- */
+var SCROLL = '<svg viewBox="0 0 32 32" aria-hidden="true"><g class="sc-p"><rect x="9" y="8" width="14" height="14" fill="#f1e2bf" stroke="#5a3a12" stroke-width="1.4"/><path d="M12 12h8M12 15h8M12 18h5" stroke="#7a5a2a" stroke-width="1.2" stroke-linecap="round"/></g><rect x="6.500" y="5.500" width="19" height="5" rx="2.500" fill="#e5cf9f" stroke="#5a3a12" stroke-width="1.4"/><g class="sc-b"><rect x="6.500" y="21.500" width="19" height="5" rx="2.500" fill="#e5cf9f" stroke="#5a3a12" stroke-width="1.4"/><circle cx="16" cy="24" r="1.600" fill="#c8323f"/></g></svg>';
+var QUILL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 3.500C13 4 8.500 8.500 8 15.500l-.5 2.500 2.500-.5C17 17 19.500 11 20 3.500z"/><path d="M8 16c2.500-3.500 5.500-6 9-7.500"/><path d="M4 21h7"/><path d="M5 21c1.200-1.700 2.800-2.600 5-2.800"/><path d="M5.500 3.500v3M4 5h3" stroke-width="1.400"/></svg>';
+var tray = null, trAc = 0;
+function openTray() { if (!tray) return; tray.classList.add("open"); tray.querySelector(".ui-fab").setAttribute("aria-expanded", "true"); }
+function closeTray() { if (!tray) return; tray.classList.remove("open"); tray.querySelector(".ui-fab").setAttribute("aria-expanded", "false"); pop.hidden = true; }
+function autoClose(ms) { clearTimeout(trAc); trAc = setTimeout(function () { if (!tray) return; if (tray.matches(":hover") || (window.UiNpc && window.UiNpc.isOpen()) || tray.contains(D.activeElement)) { autoClose(3000); return; } closeTray(); }, ms); }
+function buildTray() {
+  tray = D.createElement("div"); tray.id = "ui-tray";
+  tray.innerHTML = '<div class="ui-tr"></div><button type="button" class="ui-fab" aria-expanded="false" aria-label="Open the tools: Brother Lumen, reading timer, streak and sounds" title="Brother Lumen, reading timer, streak and sounds">' + SCROLL + '</button>';
+  var tr = tray.querySelector(".ui-tr"); [bRt, bLn, bSd].forEach(function (b) { tr.appendChild(b); });
+  tray.querySelector(".ui-fab").onclick = function () { clearTimeout(trAc); tray.classList.contains("open") ? closeTray() : openTray(); };
+  D.body.appendChild(tray);
+  var n = 0, iv = setInterval(function () { var npc = D.querySelector(".npc"); if (npc) { clearInterval(iv); tr.insertBefore(npc, tr.firstChild); npc.classList.add("in-tray"); } else if (++n > 40) clearInterval(iv); }, 250);
+}
+function welcome() {
+  if (!$("v-home")) return;
+  try { if (sessionStorage.getItem("ui-tray-hi")) return; sessionStorage.setItem("ui-tray-hi", "1"); } catch (e) {}
+  (function go() { if (D.getElementById("ui-intro")) { setTimeout(go, 400); return; } setTimeout(function () { openTray(); setTimeout(function () { if (window.UiNpc) window.UiNpc.greet(); }, 800); autoClose(10500); }, 900); })();
+}
+/* ---------- section tabs, five-button menu, author names ---------- */
+function tabsBar() {
+  var hd = D.querySelector("#main > header"); if (!hd || $("ui-tabs") || !window.UiKinds) return;
+  var t = D.createElement("div"); t.id = "ui-tabs"; t.className = "ui-tabs"; t.setAttribute("role", "navigation"); t.setAttribute("aria-label", "Formats");
+  UiKinds.order.forEach(function (k) { var a = D.createElement("a"); a.href = ROOT + SLUG[k] + ".html"; a.setAttribute("data-kind", k); a.textContent = UiKinds.get(k).plural; t.appendChild(a); });
+  hd.parentNode.insertBefore(t, hd.nextSibling); paintTabs();
+}
+function paintTabs() { var t = $("ui-tabs"); if (!t) return; var h = location.hash || "#home"; t.hidden = !(h === "#home" || h === "#library"); [].forEach.call(t.children, function (a) { a.classList.toggle("on", h === "#library" && a.getAttribute("data-kind") === "novel"); }); }
+function hideNonNovel() {
+  var lib = $("lib"); if (!lib || !ALLKIND) return;
+  var rows = [].filter.call(lib.children, function (r) { return r.classList && r.classList.contains("ln"); }), nov = rows.filter(function (r) { var h = r.querySelector("h3"); return kindOf(h && h.textContent) === "novel"; });
+  rows.forEach(function (r) { var show = !nov.length || nov.indexOf(r) > -1, v = show ? "" : "none"; if (r.style.display !== v) r.style.display = v; });
+}
+function studioNav() {
+  var nv = D.querySelector("body nav"), sv = nv && nv.querySelector("a[data-r=saved]"); if (!sv || nv.querySelector(".ui-studio")) return;
+  var a = D.createElement("a"); a.href = ROOT + "studio.html"; a.className = "ui-studio"; a.setAttribute("aria-label", "Author studio"); a.setAttribute("title", "Author studio"); a.innerHTML = QUILL; nv.insertBefore(a, sv);
+}
+function markBy() {
+  [].forEach.call(D.querySelectorAll("#v-book .sub, #rd .sub"), function (s) { if (s.hasAttribute("data-ui-by") || s.children.length) return; var m = /^by\s+(.+)$/.exec(s.textContent.trim()); if (m) { s.setAttribute("data-ui-by", m[1]); s.setAttribute("role", "link"); s.tabIndex = 0; s.setAttribute("title", "See all books by " + m[1]); } });
+}
+function openAuthor(e) {
+  var s = e.target.closest && e.target.closest("[data-ui-by]"); if (!s || (e.type === "keydown" && e.key !== "Enter")) return;
+  var name = s.getAttribute("data-ui-by"); location.hash = "#authors"; var n = 0, iv = setInterval(function () { var c = [].filter.call(D.querySelectorAll("#au .cd[data-a]"), function (x) { return x.getAttribute("data-a") === name; })[0]; if (c) { clearInterval(iv); c.click(); } else if (++n > 25) clearInterval(iv); }, 150);
+}
+D.addEventListener("click", openAuthor); D.addEventListener("keydown", openAuthor);
 /* ---------- 3. cozy sounds ---------- */
 var AC = null, master = null, timer = 0, mode = "off", srcs = [];
 try { mode = localStorage.getItem("ui-amb") || "off"; } catch (e) {}
@@ -133,16 +190,16 @@ function forYou() {
 }
 /* ---------- start ---------- */
 function init() {
-  tg = D.querySelector(".ui-tg"); if (!tg) { setTimeout(init, 200); return; }
   bLn = mkBtn("ui-ln", "Lantern streak", 100); bLn.innerHTML = LAMP; bLn.onclick = function () { showPop(bLn, streakHtml()); };
   bSd = mkBtn("ui-sd", "Cozy sounds", 144); bSd.onclick = function () { mode = mode === "off" ? "fire" : mode === "fire" ? "rain" : "off"; try { localStorage.setItem("ui-amb", mode); } catch (e) {} paintSound(); startSound(); };
   bRt = mkBtn("ui-rb", "Reading timer", 188); bRt.innerHTML = HOUR; bRt.onclick = function () { rtShow = !rtShow; try { localStorage.setItem("ui-rt-show", rtShow ? "1" : "0"); } catch (e) {} paintRt(); rtTick(); };
-  place(bSd); place(bLn); place(bRt); paintStreak(); paintSound(); paintRt(); armResume();
+  buildTray(); paintStreak(); paintSound(); paintRt(); armResume();
   setInterval(tick, 1000); setInterval(rtTick, 1000);
   var mo = new MutationObserver(function () { if (!mo.q) mo.q = requestAnimationFrame(function () { mo.q = 0; gate(); paintAvatar(); forYou(); footerLinks(); sectionsPass(); }); });
   mo.observe(D.body, { childList: true, subtree: true });
   gate(); paintAvatar(); forYou();
   window.addEventListener("hashchange", function () { setTimeout(function () { gate(); forYou(); }, 150); });
+  welcome();
 }
 /* ---------- new chapters show up at once on the pre-built book and chapter pages ---------- */
 var SBU = "https://cqamtbmrlkkerwpnypdh.supabase.co", SBK = "sb_publishable_KGq6gw1-ItPA-VBDXgKoNA_cv2LWxil", ROOT = new URL("./", SRC).href;
@@ -219,7 +276,7 @@ function groupLibrary() {
   });
   lib.setAttribute("data-ui-sig", sig);
 }
-function sectionsPass() { exploreStrip(); exploreStrip($("v-library"), "ui-ex2"); badges(); groupLibrary(); }
+function sectionsPass() { tabsBar(); badges(); hideNonNovel(); studioNav(); markBy(); paintTabs(); if (location.hash === "#study") location.hash = "#home"; }
 function footerLinks() {
   function studio(after) { if (D.querySelector("footer a[href$='studio.html']")) return; var s = D.createElement("a"); s.href = ROOT + "studio.html"; s.textContent = "Author studio"; after.parentNode.insertBefore(s, after.nextSibling); }
   var lib = D.querySelector("footer a[href='#library']");

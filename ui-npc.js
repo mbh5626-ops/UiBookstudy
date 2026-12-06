@@ -20,6 +20,7 @@ var CSS = ".npc{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset
 + ".npc-ch{display:grid;gap:5px;margin-top:10px}.npc-ch button{text-align:left;cursor:pointer;background:rgba(122,90,42,.1);border:1px solid rgba(122,90,42,.35);border-radius:6px;padding:7px 10px;color:#3b2a14;font:600 16px Georgia,serif}.npc-ch button::before{content:'\\25B8  ';color:#b5651d}.npc-ch button:hover,.npc-ch button:focus-visible{background:rgba(181,101,29,.2);outline:0}"
 + ".npc-in{display:flex;gap:6px;margin-top:10px}.npc-in[hidden]{display:none}.npc-in input{flex:1;min-width:0;background:rgba(255,250,235,.8);border:1px solid #7a5a2a;border-radius:6px;padding:8px 10px;font:16px Georgia,serif;color:#3b2a14}.npc-in button{cursor:pointer;background:#7a4a12;color:#fff2d0;border:0;border-radius:6px;padding:0 14px;font:700 14px Cinzel,Georgia,serif}"
 + ".npc-ft{margin-top:8px;text-align:right}.npc-ft button{background:none;border:0;cursor:pointer;color:#7a5a2a;font:italic 13px Georgia,serif;text-decoration:underline;padding:0}"
++ ".npc.in-tray{position:static;right:auto;bottom:auto}.in-tray .npc-av{width:50px;height:60px}.in-tray .npc-bx{position:fixed;right:12px;bottom:calc(var(--ui-tb,16px) + 76px);width:min(92vw,330px);z-index:59}[dir=rtl] .in-tray .npc-bx{right:auto;left:12px}"
 + "[dir=rtl] .npc{right:auto;left:14px}[dir=rtl] .npc-bx{right:auto;left:0}[dir=rtl] .npc-ft{text-align:left}[dir=rtl] .npc-ch button{text-align:right}"
 + "@media(prefers-reduced-motion:reduce){.npc *{animation:none!important}}";
 var LAMP = '<svg viewBox="0 0 74 86" aria-hidden="true"><defs><radialGradient id="npcG"><stop offset="0" stop-color="#ffd36a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>'
@@ -40,7 +41,7 @@ var N = {
  who: { t: "This is Ui Books, a free library of tales, tended by Lantern Light. Every tale here is free to read, and I merely keep the lantern burning.", c: [["Show me a good tale", "tale"], ["Back to the hall", "greet"]] },
  bye: { t: "May thy lantern never dim. Return whenever thou wishest!", end: 1 }
 };
-var el = {}, root, open = false, mode = "menu";
+var el = {}, root, open = false, mode = "menu", WELCOME = ["Welcome to Ui Books, traveller! The lantern is lit. Come in and read awhile.", "Welcome, welcome! The tales are free and the lantern is warm. Ask me where to begin.", "Hail and welcome to Ui Books! Pull up a chair, friend."];
 function esc(s) { var d = D.createElement("div"); d.textContent = s; return d.innerHTML; }
 function plain() { return R.lang && R.lang !== "en"; }
 function say(text, choices, opt) {
@@ -121,6 +122,7 @@ function ask(q) {
     })
     .then(function () { clearTimeout(to); busy = false; el.inp.disabled = false; if (mode === "free") el.inp.focus(); });
 }
+window.UiNpc = { isOpen: function () { return open; }, greet: function (t) { if (open || !el.hi) return; el.hi.querySelector(".npc-tx").textContent = t || WELCOME[Math.floor(Math.random() * WELCOME.length)]; el.hi.hidden = false; setTimeout(function () { el.hi.hidden = true; }, 8000); } };
 function openBox() { open = true; el.bx.hidden = false; el.hi.hidden = true; go("greet"); }
 function close() { open = false; el.bx.hidden = true; clearInterval(typer); }
 function build() {
@@ -141,7 +143,7 @@ function build() {
   el.in.onsubmit = function (e) { e.preventDefault(); ask(el.inp.value); };
   el.tx.addEventListener("click", function () { if (el.skip) el.skip(); });
   D.addEventListener("keydown", function (e) { if (e.key === "Escape" && open) close(); });
-  try { if (!sessionStorage.getItem("ui-npc-hi")) setTimeout(function () { if (open) return; el.hi.querySelector(".npc-tx").textContent = GREETS[Math.floor(Math.random() * GREETS.length)]; el.hi.hidden = false; try { sessionStorage.setItem("ui-npc-hi", "1"); } catch (e) {} setTimeout(function () { el.hi.hidden = true; }, 7000); }, 3000); } catch (e) {}
+  try { if (!sessionStorage.getItem("ui-npc-hi")) setTimeout(function () { if (open || D.getElementById("ui-tray")) return; el.hi.querySelector(".npc-tx").textContent = GREETS[Math.floor(Math.random() * GREETS.length)]; el.hi.hidden = false; try { sessionStorage.setItem("ui-npc-hi", "1"); } catch (e) {} setTimeout(function () { el.hi.hidden = true; }, 7000); }, 3000); } catch (e) {}
 }
 if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", build); else build();
 })();
